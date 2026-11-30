@@ -309,15 +309,15 @@ nav a:hover {
 /* ANIMATED BUSHES */
 
 #home .hero-bushes {
-  position: absolute;
-  width: 75%;
-  max-width: none;
-  height: auto;
-  left: 48%;
-  bottom: -27%;
-  transform: translateX(-50%);
-  z-index: 3;
-  pointer-events: none;
+    position: absolute;
+    width: 78%;
+    max-width: none;
+    height: auto;
+    left: 50%;
+    bottom: -12%;
+    transform: translateX(-50%);
+    z-index: 3;
+    pointer-events: none;
 }
 
 /* ---------- HOMEPAGE LIGHTS ---------- */
