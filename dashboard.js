@@ -662,6 +662,36 @@ const adminLogin = $('admin-login');
 const loginMessage = $('login-message');
 const logoutButton = $('admin-logout');
 const adminNav = document.querySelector('.sidebar nav');
+const adminMenuToggle = document.getElementById("admin-menu-toggle");
+const adminSidebar = document.querySelector(".sidebar");
+
+function closeAdminMenu() {
+  adminSidebar.classList.remove("menu-open");
+  adminMenuToggle.textContent = "☰";
+  adminMenuToggle.setAttribute("aria-expanded", "false");
+  adminMenuToggle.setAttribute("aria-label", "Open navigation");
+}
+
+adminMenuToggle.addEventListener("click", () => {
+  const open = adminSidebar.classList.toggle("menu-open");
+  adminMenuToggle.textContent = open ? "×" : "☰";
+  adminMenuToggle.setAttribute("aria-expanded", String(open));
+  adminMenuToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+});
+
+adminNav.querySelectorAll(".nav").forEach(button => {
+  button.addEventListener("click", closeAdminMenu);
+});
+
+document.addEventListener("click", event => {
+  if (!adminNav.contains(event.target) && !adminMenuToggle.contains(event.target)) {
+    closeAdminMenu();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeAdminMenu();
+});
 const adminNotice = document.querySelector('.notice');
 
 function hideAdminPages() {
