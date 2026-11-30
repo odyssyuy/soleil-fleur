@@ -1,0 +1,1337 @@
+/* ---------- 01. BASICS & SHARED TEXT ---------- */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
+
+body {
+    width: 100%;
+    min-width: 0;
+    font-family: "DM Sans", sans-serif;
+    font-size: 1.125rem;
+    line-height: 1.5;
+    background: #fbf7ee;
+    color: #141414;
+    overflow-x: hidden;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+section {
+    width: 100%;
+    padding: clamp(40px, 6vw, 80px);
+    border-bottom: 1px solid #e2d5ba;
+}
+
+h1, h2, h3 {
+    font-family: "Cormorant Garamond", serif;
+    font-weight: 500;
+}
+
+h1 {
+    font-size: clamp(32px, 5vw, 64px);
+    color: #f6dec0;
+    margin-bottom: 20px;
+    line-height: 1.05;
+}
+
+h2 {
+    font-size: clamp(30px, 5vw, 64px);
+    font-weight: 300;
+    margin-bottom: 20px;
+    line-height: 1.1;
+}
+
+h3 {
+    font-size: clamp(21px, 2.5vw, 28px);
+}
+
+.small-title {
+    font-size: 0.875rem;
+    letter-spacing: 3px;
+    color: #0b321c;
+    margin-bottom: 10px;
+}
+
+.text {
+    max-width: 600px;
+    line-height: 1.6;
+    color: #5b3a24;
+    margin-bottom: 30px;
+}
+
+.script {
+    font-size: clamp(35px, 5vw, 70px);
+    font-family: "Pinyon Script", cursive;
+    color: #a8743b;
+}
+
+/* ---------- 02. SHARED BUTTONS & FORMS ---------- */
+
+.button,
+button {
+    display: inline-block;
+    background: #0b321c;
+    color: #fbf7ee;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 40px;
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: 0.3s ease;
+    text-align: center;
+}
+
+.button:hover,
+button:hover {
+    background: #a8743b;
+    transform: translateY(-2px);
+}
+
+form {
+    max-width: 600px;
+    width: 100%;
+    min-width: 0;
+    margin-top: 30px;
+}
+
+input,
+textarea,
+select {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    border: 1px solid #e2d5ba;
+    border-radius: 14px;
+    background: white;
+    font-family: inherit;
+    font-size: 1rem;
+    color: #141414;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: 2px solid #a8743b;
+    border-color: #a8743b;
+}
+
+form label {
+    display: block;
+    margin-bottom: 10px;
+    color: #5b3a24;
+}
+
+input[type="file"] {
+    overflow: hidden;
+}
+
+/* ---------- 03. TOP BAR & NAVIGATION ---------- */
+
+.topbar {
+    margin: 0;
+    background: #354915;
+    background-size: cover;
+    min-height: 25px;
+    padding: 5px 10px;
+    text-align: center;
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(10px, 2.5vw, 20px);
+    display: center;
+    align-items: center;
+    justify-content: center;
+    color:#fdf4e1;
+
+}
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  min-height: 90px;
+  padding: 0 40px;
+  background: #fbf7ee;
+  border-bottom: 1px solid #e2d5ba;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+
+.logo {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 35px;
+  color: #0b321c;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo img {
+  width: 50px;
+  height: auto;
+}
+
+.logo .soleil {
+  font-size: 35px;
+  font-weight: 600;
+}
+
+.logo .script {
+  font-family: "Pinyon Script", cursive;
+  font-size: 35px;
+  font-weight: 400;
+  color: #a8743b;
+}
+
+.logo-text {
+  text-align: left;
+  line-height: 1;
+}
+
+.logo-subtitle {
+  font-family: "Jost", sans-serif;
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 2.5px;
+  color: #5b3a24;
+  margin-top: 2px;
+  text-align: left;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: 2px;
+}
+
+nav a {
+  padding: 8px;
+  font-size: 0.875rem;
+  color: #5b3a24;
+}
+
+nav a:hover {
+  color: #0b321c;
+}
+
+.menu-toggle {
+    display: none;
+}
+
+.mobile-order {
+    display: none;
+}
+
+/* ---------- 04. HOMEPAGE ---------- */
+
+.hero {
+  background: #1d3d28 url("homepage bg.webp");
+  background-size: cover;
+  background-position: center;
+  min-height: 780px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  gap: 3%;
+}
+
+/* HERO TEXT */
+
+#home .hero-text {
+  width: 48%;
+  min-width: 0;
+  color: white;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-text .small-title {
+  color: white;
+}
+
+.hero-text p {
+  line-height: 1.65;
+  margin-bottom: 30px;
+}
+
+.hero-text h1 {
+  line-height: 1.1;
+}
+
+/* WINDOW CONTAINER */
+
+#home .window-container {
+  position: relative;
+  width: 49%;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+/* WOODEN WINDOW */
+
+#home .window-image {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+/* ANIMATED BUSHES */
+
+#home .hero-bushes {
+  position: absolute;
+  width: 75%;
+  max-width: none;
+  height: auto;
+  left: 48%;
+  bottom: -27%;
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ---------- HOMEPAGE LIGHTS ---------- */
+
+.hero .light {
+  position: absolute;
+  top: -50px;
+  width: 450px;
+  max-width: none;
+  height: auto;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.light-left {
+  left: 7%;
+}
+
+.light-right {
+  right: 13%;
+}
+
+/* ---------- 05. FLOWERS & CAFE - SHARED PRODUCT CATALOG ---------- */
+
+#flowers .product-title,
+#cafe .product-title {
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 600;
+    padding-top: 30px;
+    margin-bottom: 15px;
+}
+
+#flowers .text,
+#cafe .text {
+   margin-bottom: -15px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.card {
+    min-width: 0;
+    width: 100%;
+    transition: 0.3s ease;
+}
+
+.card h3 {
+    font-size: clamp(20px, 2vw, 28px);
+    margin-top: 14px;
+}
+
+.card p {
+    color: #5b3a24;
+    margin: 6px 0;
+}
+
+.card b {
+    color: #0b321c;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card:hover h3 {
+    color: #0b321c;
+}
+
+/* PRODUCT AVAILABILITY */
+
+.availability {
+    display: block;
+    width: fit-content;
+    margin-top: 8px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    background: #e0eadb;
+    color: #0b321c;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.out-of-stock .pic {
+    opacity: 0.5;
+}
+
+.out-of-stock .availability {
+    background: #f0dddd;
+    color: #943b3b;
+}
+
+#cafe .text{
+    padding-bottom: 0px;
+}
+.produkto {
+    display: block;
+    width: 95%;
+    height: 95%;
+    max-width: 100%;
+    object-fit: cover;
+    border-radius: 16px;
+    border: #5b3a24 1px solid;
+    margin: 0;
+}
+
+.pic {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    min-width: 0;
+    padding: 0;
+    border-radius: 16px;
+    background: linear-gradient(#e8dcc4, #c9b287);
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ---------- 06. FAQS ---------- */
+
+.faq-container {
+    width: 100%;
+    max-width: 880px;
+}
+
+details {
+    width: 100%;
+    background: white;
+    border: 1px solid #e2d5ba;
+    border-radius: 16px;
+    padding: 20px 28px;
+    margin-bottom: 10px;
+    transition: 0.3s;
+}
+
+summary {
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(19px, 2vw, 24px);
+    cursor: pointer;
+}
+
+details p {
+    margin-top: 12px;
+    color: #5b3a24;
+    line-height: 1.6;
+}
+
+/* ---------- 07. GALLERY ---------- */
+
+.lugar {
+    display: block;
+    width: 95%;
+    height: 95%;
+    max-width: 100%;
+    object-fit: cover;
+    border-radius: 16px;
+    border: #5b3a24 1px solid;
+    margin: 0;
+}
+
+.three {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+#gallery .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(12px, 1.7vw, 24px);
+}
+#gallery .gallery-column {
+    display: grid;
+    align-content: start;
+    gap: clamp(12px, 1.7vw, 24px);
+    min-width: 0;
+}
+#gallery .gallery-card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 184 / 210;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #e2d5ba;
+}
+#gallery .gallery-card.short { aspect-ratio: 184 / 154; }
+#gallery .gallery-card.tall { aspect-ratio: 184 / 240; }
+#gallery .gallery-card.square { aspect-ratio: 1; }
+#gallery .gallery-card img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+#gallery .gallery-caption {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    min-height: 26.5cqw;
+    padding: 5%;
+    background: rgba(27, 47, 28, 0.8);
+    color: #fbf7ee;
+}
+#gallery .gallery-card { container-type: inline-size; }
+#gallery .gallery-caption b { font-size: clamp(1rem, 5.4cqw, 1.625rem); }
+#gallery .gallery-caption p { font-size: clamp(0.875rem, 3.3cqw, 1.125rem); margin-top: 5px; }
+
+#gallery .gallery-card {
+    transition: 0.3s ease;
+}
+
+#gallery .gallery-card:hover {
+    transform: translateY(-5px);
+}
+
+/* ---------- 08. ABOUT ---------- */
+
+.story p {
+    margin-bottom: 18px;
+    line-height: 1.8;
+}
+
+/* Hide checkbox */
+.story-toggle {
+    display: none;
+}
+
+/* Hide additional story initially */
+.story-content {
+    display: none;
+}
+
+/* Show More and Show Less styling */
+.showmore,
+.showless {
+    display: block;
+    width: fit-content;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #0b321c;
+    text-decoration: underline;
+}
+
+/* Display additional story when checkbox is checked */
+.story-toggle:checked ~ .story-content {
+    display: block;
+}
+
+/* Hide Show More when expanded */
+.story-toggle:checked ~ .showmore {
+    display: none;
+}
+
+/* Spacing above Show Less */
+.showless {
+    margin-top: 15px;
+}
+
+#about .about-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+}
+
+#about .about-images {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+#about .about-card {
+    position: relative;
+    height: 220px;
+    background: #d4c7ac;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#about .wide {
+    grid-column: span 2;
+}
+
+#about .about-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#about .about-caption {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    padding: 15px;
+    background: #1b2f1cdd;
+    color: white;
+}
+
+#about .about-caption p {
+    font-size: 0.875rem;
+}
+
+/* SHOW MORE AND SHOW LESS */
+
+#about .showmore,
+#about .showless {
+    background: #0b321c;
+    color: #fbf7ee;
+    padding: 12px 25px;
+    border-radius: 40px;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+#about .showmore:hover,
+#about .showless:hover {
+    background: #a8743b;
+    transform: translateY(-3px);
+}
+
+#about .about-card {
+    transition: 0.3s ease;
+}
+
+#about .about-card:hover {
+    transform: translateY(-5px);
+}
+
+/* ---------- 09. HOW TO ORDER ---------- */
+
+.box,
+.note {
+    width: 100%;
+    max-width: 900px;
+    min-width: 0;
+    background: white;
+    border: 1px solid #e2d5ba;
+    border-radius: 20px;
+    padding: 24px 32px;
+    margin-bottom: 16px;
+    line-height: 1.6;
+}
+
+.box b {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 40px;
+    margin-right: 20px;
+    color: #0b321c;
+}
+
+.note {
+    background: #f2f6ed;
+    color: #294529;
+}
+
+/* ---------- 10. MAP ---------- */
+
+.map-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 60px;
+}
+
+.map-text {
+  text-align: left;
+}
+
+#map img {
+  display: block;
+  width: 550px;
+  max-width: 100%;
+  height: auto;
+  border-radius: 20px;
+  border: 1px solid #0b321c;
+  margin-left: auto;
+}
+
+#map .button {
+  display: inline-block;
+  width: fit-content;
+}
+
+/* ---------- 11. REVIEWS ---------- */
+
+#reviews .two-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 60px;
+    align-items: start;
+}
+
+#reviews .two-columns > * {
+    min-width: 0;
+}
+
+#reviews h2 {
+    font-size: clamp(30px, 5vw, 57px);
+}
+
+.form-title {
+    font-size: clamp(26px, 3vw, 38px);
+    align-self: end;
+    margin-bottom: 20px;
+}
+
+/* CUSTOMER REVIEW LIST */
+
+.review-list {
+    width: 100%;
+    height: 512px;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    padding: 12px;
+    background: #fefbf5;
+    border: 1px solid #e2dac9;
+    border-radius: 12px;
+}
+
+.review {
+    background: white;
+    border: 1px solid #e2dac9;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+}
+
+.stars {
+    color: #d29a4a;
+    margin-bottom: 8px;
+}
+
+.quote {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 22px;
+    line-height: 1.6;
+    color: #0b321c;
+    margin-bottom: 10px;
+}
+
+.who {
+    font-size: 0.875rem;
+    color: #5b3a24;
+    margin-top: 8px;
+}
+
+/* REVIEW FORM */
+
+.review-form {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin-top: 0;
+    padding: 24px;
+    background: #fefbf5;
+    border: 1px solid #d4d2c3;
+    border-radius: 18px;
+}
+
+.review-form label {
+    display: block;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #0b321c;
+    margin-bottom: 6px;
+}
+
+.review-form button {
+    width: 100%;
+    border-radius: 9px;
+}
+
+/* STAR RATING */
+
+.star-rating {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+}
+
+.star-rating input {
+    display: none;
+}
+
+.review-form .star-rating label {
+    font-size: 40px;
+    color: #c4c4b8;
+    padding: 0 8px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.review-form .star-rating label:hover,
+.review-form .star-rating label:hover ~ label,
+.star-rating input:checked ~ label {
+    color: #d29a4a;
+}
+
+/* PHOTO UPLOAD */
+
+.review-form .upload {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    background: white;
+    border: 1px dashed #d4d2c3;
+    border-radius: 10px;
+    font-weight: 400;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.upload svg {
+    flex-shrink: 0;
+}
+
+.upload span {
+    min-width: 0;
+}
+
+.upload input {
+    display: none;
+}
+
+.upload small {
+    color: #5b3a24;
+}
+
+/* ---------- 12. CONTACT ---------- */
+
+.contact-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    align-items: start;
+    gap: 80px;
+}
+
+/* CONTACT INFORMATION */
+
+.contact-info {
+    text-align: left;
+}
+
+.contact-label {
+    font-size: 0.875rem;
+    letter-spacing: 2px;
+    color: #0b321c;
+    margin-bottom: 5px;
+}
+
+.contact-value {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 28px;
+    font-weight: 500;
+    color: #141414;
+    margin-bottom: 20px;
+    overflow-wrap: anywhere;
+}
+
+.contact-value a:hover {
+    color: #a8743b;
+}
+
+/* CONTACT FORM */
+
+#contact .contact-form {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 40px;
+    background: white;
+    border-radius: 16px;
+}
+
+/* FORM LABELS */
+
+.contact-form label {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #141414;
+    margin-bottom: 8px;
+}
+
+/* INPUT FIELDS */
+
+.contact-form input,
+.contact-form textarea {
+    background: #fbf7ee;
+    border: 1px solid #e2d5ba;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.contact-form textarea {
+    min-height: 140px;
+    resize: vertical;
+}
+
+#contact .contact-form button {
+    width: fit-content;
+    background: #0b321c;
+}
+
+#contact .contact-form button:hover {
+    background: #a8743b;
+}
+
+/* ---------- 13. ORDER FORM ---------- */
+
+.order-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 60px;
+    margin-top: 30px;
+}
+
+/* LEFT SIDE: ORDER FORM */
+
+#order .order-form {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 40px;
+    background: white;
+    border-radius: 16px;
+}
+
+.order-form label {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #141414;
+    margin-bottom: 8px;
+}
+
+.order-form input,
+.order-form textarea,
+.order-form select {
+    background: #fbf7ee;
+    border: 1px solid #e2d5ba;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.order-form textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* PAYMENT BOX */
+
+.payment-box {
+    padding: 24px;
+    background: #f2f6ed;
+    border: 1px solid #d4d2c3;
+    border-radius: 18px;
+    margin-bottom: 20px;
+    color: #30452b;
+}
+
+.payment-box .small-title {
+    font-size: 0.875rem;
+    letter-spacing: 1px;
+}
+
+.payment-box h3 {
+    font-family: "DM Sans", sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.payment-box p:not(.small-title),
+.payment-box li {
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.payment-box ol {
+    padding-left: 18px;
+    margin-top: 14px;
+}
+
+.payment-box li {
+    margin-bottom: 8px;
+}
+
+/* RIGHT SIDE: ORDER INFORMATION */
+
+.order-info {
+    width: 100%;
+    min-width: 0;
+}
+
+.selection-box {
+    padding: 24px;
+    background: #f2f6ed;
+    border-radius: 14px;
+    margin-bottom: 25px;
+    color: #30452b;
+}
+
+.selection-box .small-title {
+    font-size: 0.875rem;
+    letter-spacing: 1px;
+}
+
+.selection-box h4 {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.selection-box p:not(.small-title) {
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.payment-reminder {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #5b3a24;
+    margin-bottom: 28px;
+}
+
+.order-heading {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 38px;
+    font-weight: 500;
+    margin-bottom: 20px;
+}
+
+.order-detail {
+    margin-bottom: 24px;
+}
+
+.order-detail h3 {
+    font-size: 26px;
+    margin-bottom: 5px;
+}
+
+.order-detail p {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #5b3a24;
+}
+
+/* SEND AN INQUIRY BUTTON */
+
+.inquiry-button {
+    display: inline-block;
+    padding: 14px 28px;
+    border: 1px solid #0b321c;
+    border-radius: 40px;
+    color: #0b321c;
+    font-size: 1rem;
+    transition: 0.3s;
+}
+
+.inquiry-button:hover {
+    background: #0b321c;
+    color: white;
+    transform: translateY(-2px);
+}
+
+#order .order-form button {
+    width: fit-content;
+    margin-top: 10px;
+}
+
+/* ---------- 14. FOOTER ---------- */
+
+footer {
+    width: 100%;
+    background: radial-gradient(circle at top left, #1a4e2c, #092e16, #032411);
+    color: #e2d5ba;
+    padding: clamp(35px, 5vw, 60px) clamp(20px, 6vw, 80px);
+}
+
+footer h3 {
+    font-size: clamp(35px, 5vw, 70px);
+    color: #fbf7ee;
+}
+
+footer p {
+    margin-top: 10px;
+    line-height: 1.6;
+}
+
+.footer-subtitle {
+  font-family: "Jost", sans-serif;
+  font-weight: bold;
+  font-size: 0.875rem;
+  letter-spacing: 2.5px;
+  color: #815a3f;
+  margin-top: -25px;
+  text-align: left;
+}
+
+/* ---------- SHARED RESPONSIVENESS ---------- */
+
+@media screen and (max-width: 1024px) {
+    section { padding: 60px 40px; }
+    html { scroll-padding-top: 140px; }
+    .navbar { padding: 15px 20px; gap: 10px; flex-wrap: wrap; }
+    .logo { font-size: 32px; }
+    .navbar nav { flex: 0 0 100%; order: 3; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; }
+    .navbar nav a { padding: 6px; flex-shrink: 0; white-space: nowrap; }
+    .navbar > .button { padding: 10px 14px; font-size: 0.875rem; white-space: nowrap; }
+    .hero { min-height: 550px; gap: 25px; }
+    .hero-text,
+    .hero img { max-width: 100%; }
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .three,
+    .review-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #reviews .two-columns { gap: 0 30px; }
+    #reviews .review-form { padding: 20px; }
+    #reviews .review-list { height: 480px; }
+    #reviews .star-rating label { font-size: 32px; padding: 0 5px; }
+    footer { padding: 50px 40px; }
+    .footer-subtitle { margin-top: -20px; }
+}
+
+@media screen and (max-width: 768px) {
+    section { padding: 50px 22px; }
+    .small-title { letter-spacing: 2px; }
+    form,
+    form button,
+    #reviews .review-form button { width: 100%; }
+    input, textarea, select { padding: 13px; }
+    .navbar { gap: 5px; padding: 6px 10px; }
+    .navbar .logo,
+    .navbar .logo .script { flex-shrink: 0; }
+    .logo img { width: 25px; height: auto; }
+    .logo .soleil { font-size: 25px; font-weight: 600; }
+    .logo .script { font-size: 25px; font-weight: 400; }
+    .logo-text { text-align: left; line-height: 1; }
+    .logo-subtitle { font-size: 0.6875rem; letter-spacing: 1px; }
+    .navbar > .button { flex-shrink: 0; padding: 8px 12px; }
+    .hero {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 25px;
+    min-height: auto;
+    gap: 25px;
+}
+
+#home .hero-text {
+    width: 100%;
+    max-width: 100%;
+}
+
+#home .hero-text p {
+    max-width: 100%;
+}
+
+#home .hero-text .button {
+    margin: 0 auto;
+}
+
+#home .window-container {
+    width: 100%;
+    max-width: 320px;
+}
+
+#home .window-image {
+    width: 100%;
+    height: auto;
+}
+
+#home .hero-bushes {
+    width: 72%;
+    left: 50%;
+    bottom: -14%;
+    transform: translateX(-50%);
+}
+
+.hero .light {
+    display: none;
+}
+    .hero-text { width: 100%; max-width: 100%; }
+    .hero img { width: 100%; max-width: 500px; height: auto; margin: 0 auto; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+    .card h3 { font-size: 23px; }
+    .pic { width: 100%; aspect-ratio: 1 / 1; }
+    details,
+    .payment-box { padding: 18px; }
+    summary { font-size: 21px; }
+    .three { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    #gallery .gallery-grid { grid-template-columns: 1fr; }
+    #about .about-card.wide { grid-column: span 2; }
+    #about .about-caption p { margin-top: 5px; }
+    #about .about-card:hover { box-shadow: 0 8px 20px #00000020; }
+    .box, .note { width: 100%; max-width: 100%; padding: 18px; }
+    .box b { font-size: 30px; margin-right: 10px; }
+    .map-layout,
+    .contact-layout,
+    .order-layout { grid-template-columns: 1fr; gap: 30px; }
+    #map img { margin: 0 auto; }
+    .review-grid { grid-template-columns: 1fr; gap: 10px; }
+    #reviews .two-columns { grid-template-columns: 1fr; gap: 20px; }
+    #reviews .two-columns > div:first-child { order: 1; }
+    #reviews .two-columns > div:nth-child(3) { order: 2; }
+    #reviews .form-title { order: 3; margin-top: 15px; margin-bottom: 0; }
+    #reviews .review-form { order: 4; padding: 20px; margin: 0; }
+    #reviews .review-list { height: 300px; }
+    #reviews .star-rating label { font-size: 30px; padding: 0 6px; }
+    #contact .contact-form,
+    #order .order-form { padding: 24px; }
+    .contact-value { font-size: 24px; }
+    .order-heading { font-size: 32px; }
+    footer { padding: 40px 22px; }
+    footer h3 { font-size: 30px; font-weight: 500; }
+    .footer-subtitle { margin-top: -15px; }
+}
+
+@media screen and (max-width: 480px) {
+    section { padding: 40px 18px; }
+    .button { padding: 12px 20px; }
+    .navbar { padding: 10px 12px; gap: 8px; }
+    .logo { font-size: 24px; }
+    .logo img { width: 20px; height: auto; }
+    .logo .soleil { font-size: 20px; font-weight: 600; }
+    .logo .script { font-size: 20px; font-weight: 400; flex-shrink: 0; }
+    .logo-text { text-align: left; line-height: 1; }
+    nav { gap: 0; }
+    .navbar > .button { padding: 6px 10px; }
+    .hero { padding: 45px 18px; }
+    .grid,
+    .three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card h3 { font-size: 21px; }
+    .pic { width: 100%; aspect-ratio: 1 / 1; }
+    .box b { font-size: 26px; }
+    #reviews .review-form { padding: 15px; }
+    #reviews .review-list { height: 250px; padding: 10px; }
+    #reviews .star-rating label { font-size: 26px; padding: 0 4px; }
+    #reviews .quote { font-size: 20px; line-height: 26px; }
+    #reviews .upload { padding: 12px; gap: 8px; font-size: 0.875rem; }
+    footer { padding: 35px 18px; }
+    .footer-subtitle { margin-top: -10px; }
+}
+
+@media screen and (max-width: 350px) {
+    h1 { font-size: 32px; }
+    h2 { font-size: 29px; }
+    section { padding: 35px 15px; }
+    .navbar { padding: 10px; }
+    .logo,
+    .card h3 { font-size: 24px; }
+    .logo img { width: 20px; height: auto; }
+    .logo .soleil { font-size: 20px; font-weight: 600; }
+    .logo .script { font-size: 20px; font-weight: 400; flex-shrink: 0; }
+    .logo-text { text-align: left; line-height: 1; }
+    .navbar > .button { padding: 6px 10px; }
+    .grid,
+    .three { grid-template-columns: 1fr; }
+    .pic { width: 100%; aspect-ratio: 1 / 1; }
+    .footer-subtitle { margin-top: -10px; }
+}
+
+/* ---------- MOBILE RESPONSIVENESS ---------- */
+
+@media screen and (max-width: 768px) {
+
+    /* GALLERY */
+    #gallery .gallery-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* ABOUT */
+    #about .about-layout {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    #about .text {
+        width: 100%;
+        max-width: 100%;
+        margin-bottom: 0;
+    }
+
+    #about .about-images {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    #about .about-card.wide {
+        grid-column: auto;
+    }
+
+    #about .about-card {
+        width: 100%;
+        height: 280px;
+    }
+
+    #about .about-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    #about .about-caption p {
+        margin-top: 5px;
+    }
+
+    #about .about-card:hover {
+        box-shadow: 0 8px 20px #00000020;
+    }
+}

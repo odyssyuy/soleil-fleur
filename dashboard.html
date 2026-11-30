@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Soleil Fleur | Admin</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap">
+    <link rel="stylesheet" href="dashboard.css">
+    <script src="dashboard.js" defer></script>
+</head>
+<body>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <a class="brand" href="dashboard.html">
+            <img src="../logo.png" alt="Soleil Fleur Logo">
+
+            <div class="brand-text">
+                Soleil <i>Fleur</i>
+                <small>ADMIN PORTAL</small>
+            </div>
+        </a>
+        <nav aria-label="Admin navigation">
+            <button class="nav active" data-page="orders" aria-current="page">Orders</button>
+            <button class="nav" data-page="reviews">Reviews</button>
+            <button class="nav" data-page="inquiries">Inquiries</button>
+            <button class="nav" data-page="products">Product Availability</button>
+        </nav>
+        <p class="sidebar-note">Flowers &amp; Café<br>Daet, Camarines Norte</p>
+    </aside>
+
+    <main>
+        <header class="topbar">
+            <span>SOLEIL FLEUR / ADMIN</span>
+            <span class="demo">Admin Page</span>
+        </header>
+        <p class="notice">Admin dashboard — changes are saved in this browser, not on the customer website.</p>
+
+        <!-- ORDERS -->
+        <section id="orders" class="page">
+            <h1>Order Management</h1>
+            <p class="intro">View orders, check payment status and manage fulfillment.</p>
+            <div class="stats" id="order-stats"></div>
+            <div class="panel">
+                <div class="toolbar">
+                    <h2>Customer orders</h2>
+                    <input id="order-search" type="search" placeholder="Search orders..." aria-label="Search orders">
+                    <select id="order-filter" aria-label="Filter orders">
+                        <option>All</option><option>Pending</option><option>Confirmed</option><option>Completed</option><option>Cancelled</option>
+                    </select>
+                </div>
+                <div class="table-wrap">
+                    <table><thead><tr><th>Order ID</th><th>Customer / Product</th><th>Total</th><th>Payment</th><th>Status</th><th>Details</th></tr></thead><tbody id="order-list"></tbody></table>
+                </div>
+            </div>
+        </section>
+
+        <!-- REVIEWS -->
+        <section id="reviews" class="page" hidden>
+            <h1>Review Management</h1>
+            <p class="intro">Approve customer feedback before it appears publicly.</p>
+            <div class="toolbar panel">
+                <h2>Customer reviews</h2>
+                <select id="review-filter" aria-label="Filter reviews"><option>All</option><option>Pending</option><option>Approved</option><option>Rejected</option></select>
+            </div>
+            <div class="record-list" id="review-list"></div>
+        </section>
+
+        <!-- INQUIRIES -->
+        <section id="inquiries" class="page" hidden>
+            <h1>Inquiry Management</h1>
+            <p class="intro">Read messages, prepare responses and track resolved inquiries.</p>
+            <div class="toolbar panel">
+                <h2>Customer inquiries</h2>
+                <select id="inquiry-filter" aria-label="Filter inquiries"><option>All</option><option>Open</option><option>Resolved</option></select>
+            </div>
+            <div class="record-list" id="inquiry-list"></div>
+        </section>
+
+        <!-- PRODUCT AVAILABILITY -->
+        <section id="products" class="page" hidden>
+            <h1>Product Availability</h1>
+            <p class="intro">Mark products out of stock when they cannot be ordered.</p>
+            <div class="stats" id="product-stats"></div>
+            <div class="panel">
+                <div class="toolbar">
+                    <h2>Product catalog</h2>
+                    <input id="product-search" type="search" placeholder="Search products..." aria-label="Search products">
+                    <select id="product-category" aria-label="Product category"><option>All</option><option>Flowers</option><option>Café</option></select>
+                    <select id="product-filter" aria-label="Availability filter"><option>All</option><option>Available</option><option>Out of stock</option></select>
+                </div>
+                <div class="table-wrap">
+                    <table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Status</th><th>Available for orders</th></tr></thead><tbody id="product-list"></tbody></table>
+                </div>
+            </div>
+        </section>
+        <footer>Soleil Fleur Flowers &amp; Café · Administration</footer>
+    </main>
+
+    <!-- ORDER DETAILS / INQUIRY REPLY -->
+    <dialog id="details">
+        <form method="dialog"><button class="close" aria-label="Close dialog">×</button></form>
+        <div id="detail-content"></div>
+    </dialog>
+    <p id="feedback" role="status" class="feedback" hidden></p>
+</body>
+</html>
