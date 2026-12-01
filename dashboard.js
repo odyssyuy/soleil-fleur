@@ -1,13 +1,13 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { 
-    getFirestore, 
-    collection, 
-    doc, 
-    onSnapshot, 
-    updateDoc, 
-    writeBatch, 
-    setDoc 
+  getFirestore, 
+  collection, 
+  doc, 
+  onSnapshot, 
+  updateDoc, 
+  writeBatch, 
+  setDoc 
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp({
@@ -184,18 +184,48 @@ function empty(columns) {
   return `<tr><td colspan="${columns}" class="empty">No matching records.</td></tr>`;
 }
 
-document.querySelectorAll('.nav').forEach(button => button.addEventListener('click', () => {
-  document.querySelectorAll('.nav').forEach(b => {
+const adminLogin = $('admin-login');
+const loginMessage = $('login-message');
+const logoutButton = $('admin-logout');
+const adminSidebar = document.querySelector('.sidebar');
+const adminNav = $('admin-navigation');
+const adminMenuToggle = $('admin-menu-toggle');
+const adminNotice = document.querySelector('.notice');
+const navButtons = adminNav.querySelectorAll('.nav');
+const pages = document.querySelectorAll('.page');
+
+function setAdminMenu(open) {
+  adminSidebar.classList.toggle('menu-open', open);
+  adminMenuToggle.textContent = open ? '×' : '☰';
+  adminMenuToggle.setAttribute('aria-expanded', String(open));
+  adminMenuToggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+}
+
+function closeAdminMenu() {
+  setAdminMenu(false);
+}
+
+adminMenuToggle.addEventListener('click', () => {
+  if (!adminNav.hidden) setAdminMenu(!adminSidebar.classList.contains('menu-open'));
+});
+
+navButtons.forEach(button => button.addEventListener('click', () => {
+  navButtons.forEach(b => {
     b.classList.toggle('active', b === button);
-    if (b === button)
-      b.setAttribute('aria-current', 'page');
-    else
-      b.removeAttribute('aria-current');
+    if (b === button) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
   });
-  document.querySelectorAll('.page').forEach(page =>
-    page.hidden = page.id !== button.dataset.page
-  );
+  pages.forEach(page => page.hidden = page.id !== button.dataset.page);
+  closeAdminMenu();
 }));
+
+document.addEventListener('click', event => {
+  if (!adminNav.contains(event.target) && !adminMenuToggle.contains(event.target)) closeAdminMenu();
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeAdminMenu();
+});
 
 function formatOrderProducts(order) {
   if (!Array.isArray(order.items) || !order.items.length) {
@@ -514,14 +544,10 @@ function renderProducts() {
   function renderRows(items) {
     return items.map(p => `
       <tr>
-        <td>
-          <strong>${safe(p.name)}</strong>
-        </td>
+        <td><strong>${safe(p.name)}</strong></td>
         <td>${safe(p.type)}</td>
         <td>${safe(p.price)}</td>
-        <td>
-          ${status(p.available ? 'Available' : 'Out of stock')}
-        </td>
+        <td>${status(p.available ? 'Available' : 'Out of stock')}</td>
         <td>
           <label class="switch">
             <input type="checkbox"
@@ -551,11 +577,7 @@ async function updateProduct(id, value) {
       price: Number(p.price.replace("₱", "")),
       available: value
     }, { merge: true });
-    notify(
-      p.name + (value
-        ? " is now available."
-        : " is now out of stock.")
-    );
+    notify(p.name + (value ? " is now available." : " is now out of stock."));
   } catch (error) {
     console.error(error);
     notify("Unable to update product availability.");
@@ -624,45 +646,12 @@ function listenToMessages() {
   });
 }
 
-const adminLogin = $('admin-login');
-const loginMessage = $('login-message');
-const logoutButton = $('admin-logout');
-const adminNav = document.querySelector('.sidebar nav');
-const adminMenuToggle = document.getElementById('admin-menu-toggle');
-const adminSidebar = document.querySelector('.sidebar');
-const adminNotice = document.querySelector('.notice');
-
-function closeAdminMenu() {
-  if (!adminMenuToggle || !adminSidebar) return;
-  adminSidebar.classList.remove('menu-open');
-  adminMenuToggle.textContent = '☰';
-  adminMenuToggle.setAttribute('aria-expanded', 'false');
-  adminMenuToggle.setAttribute('aria-label', 'Open navigation');
-}
-
-if (adminMenuToggle && adminSidebar) {
-  adminMenuToggle.addEventListener('click', () => {
-    if (adminNav.hidden) return;
-    const open = adminSidebar.classList.toggle('menu-open');
-    adminMenuToggle.textContent = open ? '×' : '☰';
-    adminMenuToggle.setAttribute('aria-expanded', String(open));
-    adminMenuToggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-  });
-  adminNav.querySelectorAll('.nav').forEach(button => button.addEventListener('click', closeAdminMenu));
-  document.addEventListener('click', event => {
-    if (!adminNav.contains(event.target) && !adminMenuToggle.contains(event.target)) closeAdminMenu();
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeAdminMenu();
-  });
-}
-
 function hideAdminPages() {
   closeAdminMenu();
   stopMessages();
   adminNav.hidden = true;
   adminNotice.hidden = true;
-  document.querySelectorAll('.page').forEach(page => page.hidden = true);
+  pages.forEach(page => page.hidden = true);
   if ($('details').open) $('details').close();
   $('detail-content').textContent = '';
   $('feedback').hidden = true;
@@ -756,10 +745,7 @@ onSnapshot(collection(db, "products"), snapshot => {
   });
   data.products = defaultProducts.map(p => {
     const productId = productDocumentId(p.name);
-    return {
-      ...p,
-      available: products[productId]?.available === true
-    };
+    return { ...p, available: products[productId]?.available === true };
   });
   renderProducts();
 }, error => {
