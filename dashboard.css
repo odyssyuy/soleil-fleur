@@ -1,6 +1,4 @@
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 :root {
   --green: #0b321c;
@@ -32,17 +30,11 @@ h1 {
 }
 
 h2 { font-size: 1.65rem; }
-
 p { margin: 0 0 12px; }
-
 button, input, select, textarea { font: inherit; }
-
 button { cursor: pointer; }
-
 button, input, select, textarea, a { outline-offset: 4px; }
-
 :focus-visible { outline: 3px solid var(--gold); }
-
 [hidden] { display: none !important; }
 
 input, select, textarea {
@@ -102,7 +94,7 @@ input, select, textarea {
 
 .record-date {
   display: block;
-  font-size: 0.875rem;
+  font-size: .875rem;
   font-weight: 400;
   color: #75634f;
   line-height: 1.5;
@@ -181,6 +173,8 @@ nav {
   color: var(--line);
   font-size: .9rem;
 }
+
+#admin-menu-toggle { display: none; }
 
 main {
   min-width: 0;
@@ -266,10 +260,7 @@ main {
   margin-bottom: 8px;
 }
 
-#admin-login input,
-#admin-login button,
-#reply-subject { width: 100%; }
-
+#admin-login input, #admin-login button, #reply-subject { width: 100%; }
 #admin-login input { margin-bottom: 18px; }
 
 #login-message {
@@ -279,7 +270,6 @@ main {
 }
 
 #admin-logout { margin-bottom: 20px; }
-
 .table-wrap { overflow-x: auto; }
 
 table {
@@ -321,7 +311,6 @@ td select { max-width: 145px; }
 }
 
 .record-actions { margin-top: 16px; }
-
 .record p { overflow-wrap: anywhere; }
 
 .stars {
@@ -329,21 +318,6 @@ td select { max-width: 145px; }
   font-size: 1.3rem;
   letter-spacing: 2px;
 }
-
-#detail-content label {
-  display: block;
-  margin-top: 15px;
-  margin-bottom: 8px;
-  font-weight: 500;
-  color: var(--green);
-}
-
-#reply-error {
-  color: #b42318;
-  font-size: 14px;
-}
-
-#detail-content .record-actions { gap: 10px; }
 
 .product-group {
   width: 100%;
@@ -406,7 +380,21 @@ dialog textarea {
   margin: 12px 0;
 }
 
+#detail-content label {
+  display: block;
+  margin-top: 15px;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: var(--green);
+}
+
+#detail-content .record-actions { gap: 10px; }
 #reply { margin-top: 0; }
+
+#reply-error {
+  color: #b42318;
+  font-size: 14px;
+}
 
 .feedback {
   position: fixed;
@@ -427,4 +415,34 @@ dialog textarea {
   .sidebar-note { display: none; }
   .panel, .record { padding: 15px; }
   .toolbar h2 { width: 100%; }
+}
+
+@media screen and (max-width: 768px) {
+  .sidebar {
+    position: relative;
+    width: 100%;
+    min-height: 0;
+    padding: 16px;
+  }
+
+  .sidebar:has(nav:not([hidden])) #admin-menu-toggle {
+    display: block;
+    margin-left: auto;
+    padding: 6px 14px;
+    background: transparent;
+    color: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 26px;
+  }
+
+  .sidebar nav { display: none; }
+
+  .sidebar.menu-open nav:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    margin-top: 16px;
+  }
+
+  .sidebar .nav { width: 100%; }
 }
