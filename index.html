@@ -36,7 +36,7 @@
       <a href="#how">HOW TO ORDER</a>
       <a href="#map">MAP</a>
       <a href="#reviews">REVIEWS</a>
-      <a href="#contact">CONTACT</a>
+      <a href="#contact">INQUIRE</a>
       <a href="#tracking">TRACK ORDER</a>
     </nav>
     <a href="#order" class="button">ORDER FORM</a>
@@ -797,7 +797,7 @@
         <p class="who" id="review-count">No reviews yet.</p>
       </div>
       <form class="review-form" id="review-form">
-        <label>Your rating</label>
+        <label>Your rating *</label>
         <div class="star-rating">
           <input type="radio" name="rating" id="s5">
           <label for="s5">★</label>
@@ -811,9 +811,9 @@
           <label for="s1">★</label>
         </div>
         <p class="who">Tap a star to rate</p>
-        <label>Your name</label>
-        <input id="review-name" placeholder="Name (optional)">
-        <label>Your review</label>
+        <label>Your name *</label>
+        <input id="review-name" placeholder="Name (optional)" required>
+        <label>Your review *</label>
         <textarea id="review-description" placeholder="Tell us what you loved..."></textarea>
         <button>SUBMIT MY REVIEW</button>
         <p class="who">Your feedback will be reviewed before it appears publicly.</p>
@@ -845,14 +845,18 @@
           <p class="contact-value">
             <a href="https://www.instagram.com/soleilfleur.2026/">@soleilfleur.2026</a>
           </p>
+          <p class="contact-label">OPERATING HOURS</p>
+          <p class="contact-value">
+            <a>10 AM - 10 PM</a>
+          </p>
         </div>
       </div>
       <form class="contact-form">
-        <label for="contact-name">Name</label>
+        <label for="contact-name">Name *</label>
         <input type="text" id="contact-name" name="name" placeholder="Your name" required>
-        <label for="contact-email">Email</label>
+        <label for="contact-email">Email *</label>
         <input type="email" id="contact-email" name="email" placeholder="Your email" required>
-        <label for="contact-message">Message</label>
+        <label for="contact-message">Message *</label>
         <textarea id="contact-message" name="message" placeholder="Your message" required></textarea>
         <button type="submit">Send message</button>
       </form>
@@ -865,9 +869,9 @@
     <h2>Let’s make your order special.</h2>
     <div class="order-layout">
       <form class="order-form" id="order-form">
-        <label>Full name</label>
-        <input type="text" id="order-name" name="fullname" placeholder="Enter your full name" required>
-        <label>Contact number</label>
+        <label for="order-name">Full name *</label>
+        <input type="text" id="order-name" name="fullname" placeholder="Enter your full name: (Ex. Juan Dela Cruz)" required>
+        <label for="order-contact">Contact number *</label>
         <input type="tel" id="order-contact" name="phone" placeholder="09XX XXX XXXX" required>
         <label for="order-method">Order method *</label>
         <select id="order-method" name="method" required>
@@ -895,7 +899,7 @@
             <button type="button" id="add-coffee" class="add-order-product">+ Add drink</button>
           </div>
         </div>
-        <label>Preferred date and time</label>
+        <label>Preferred date and time *</label>
         <input type="datetime-local" id="order-date" name="schedule">
         <label>Gift message or special requests</label>
         <textarea id="order-gift" name="requests" placeholder="Optional card message, colors or custom requests"></textarea>
