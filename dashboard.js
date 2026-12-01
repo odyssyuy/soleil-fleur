@@ -106,45 +106,53 @@ const catalog = [
   ["Matcha", "Café", "Octavio Latte", "₱155"]
 ];
 
-const defaults = {
+const defaultProducts = catalog.map(([name, category, type, price], i) => ({
+  id: i + 1,
+  name,
+  category,
+  type,
+  price,
+  available: true
+}));
+
+const data = {
   orders: [],
   reviews: [],
   inquiries: [],
-  products: catalog.map(([name, category, type, price], i) => ({
-    id: i + 1,
-    name,
-    category,
-    type,
-    price,
-    available: true
-  }))
+  products: defaultProducts
 };
 
-let data;
-try {
-  data = JSON.parse(localStorage.getItem('soleil-admin-demo-v1')) || defaults;
-}
-catch {
-  data = defaults;
-}
-data.orders = [];
-data.reviews = [];
-data.inquiries = [];
-
 const $ = id => document.getElementById(id);
-const escapeText = value => String(value).replace(/[&<>"']/g, c => ({
-  '&':'&amp;',
-  '<':'&lt;',
-  '>':'&gt;',
-  '"':'&quot;',
-  "'":'&#39;'
+const safe = value => String(value).replace(/[&<>"']/g, c => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
 }[c]));
-const safe = escapeText;
-let feedbackTimer;
 
+let feedbackTimer;
 let unsubscribeOrders = null;
 let unsubscribeReviews = null;
 let unsubscribeInquiries = null;
+
+function formatDateTime(seconds) {
+  if (!seconds) return "Date unavailable";
+  return new Date(seconds * 1000).toLocaleString("en-PH", {
+    timeZone: "Asia/Manila", month: "short", day: "numeric", year: "numeric",
+    hour: "numeric", minute: "2-digit", hour12: true
+  });
+}
+
+function productDocumentId(name) {
+  return name.toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function productLines(value) {
+  return String(value).split("\n").map(safe).join("<br>");
+}
 
 function notify(message) {
   $('feedback').textContent = message;
@@ -153,33 +161,9 @@ function notify(message) {
   feedbackTimer = setTimeout(() => $('feedback').hidden = true, 2500);
 }
 
-function save(message) {
-  try {
-    localStorage.setItem('soleil-admin-demo-v1', JSON.stringify({ ...data, orders: [], reviews: [], inquiries: [] }));
-  }
-  catch {
-    message += ' Browser storage unavailable; changes are temporary.';
-  }
-  notify(message);
-}
-
-function showFormMessage(form, message, success = true) {
-  let notification = form.querySelector(".form-notification");
-  if (!notification) {
-    notification = document.createElement("p");
-    notification.setAttribute("role", "status");
-    form.querySelector('button')
-      .insertAdjacentElement("afterend", notification);
-  }
-  notification.className = success
-    ? "form-notification form-success"
-    : "form-notification form-failed";
-  notification.textContent = message;
-}
-
 function status(value) {
-  const color = ['Confirmed','Completed','Verified','Approved','Resolved','Available'].includes(value)
-    ? 'good' : ['Cancelled','Rejected','Out of stock'].includes(value) ? 'bad' : '';
+  const color = ['Confirmed', 'Completed', 'Verified', 'Approved', 'Resolved', 'Available'].includes(value)
+    ? 'good' : ['Cancelled', 'Rejected', 'Out of stock'].includes(value) ? 'bad' : '';
   return `<span class="status ${color}">${safe(value)}</span>`;
 }
 
@@ -189,11 +173,11 @@ function options(values, current) {
 
 function stats(id, items) {
   $(id).innerHTML = items.map(([label, value]) => `
-        <div class="stat">
-            <span>${label}</span>
-            <strong>${value}</strong>
-        </div>
-    `).join('');
+    <div class="stat">
+      <span>${label}</span>
+      <strong>${value}</strong>
+    </div>
+  `).join('');
 }
 
 function empty(columns) {
@@ -213,12 +197,29 @@ document.querySelectorAll('.nav').forEach(button => button.addEventListener('cli
   );
 }));
 
+function formatOrderProducts(order) {
+  if (!Array.isArray(order.items) || !order.items.length) {
+    return [order.bouquet, order.coffee].filter(Boolean).join(" / ") || "—";
+  }
+
+  const groups = ["Flowers", "Café"].map(category => {
+    const items = order.items.filter(item => item.category === category);
+    if (!items.length) return "";
+    const heading = category === "Flowers" ? "Flower bouquets" : "Café drinks";
+    const lines = items.map(item => item.quantity + " × " + item.name + " — ₱" +
+      (item.unitPrice * item.quantity).toLocaleString("en-PH"));
+    return heading + ":\n" + lines.join("\n");
+  }).filter(Boolean).join("\n");
+
+  return groups || order.items.map(item => item.quantity + " × " + item.name).join("\n");
+}
+
 function renderOrders() {
   const query = $('order-search').value.toLowerCase();
   const filter = $('order-filter').value;
   stats('order-stats', [
     ['Total orders', data.orders.length],
-    ...['Pending','Confirmed','Preparing','Completed'].map(s => [
+    ...['Pending', 'Confirmed', 'Preparing', 'Completed'].map(s => [
       s, data.orders.filter(o => o.status === s).length
     ])
   ]);
@@ -227,38 +228,33 @@ function renderOrders() {
     `${o.id} ${o.customer} ${o.product}`.toLowerCase().includes(query)
   );
   $('order-list').innerHTML = orders.map(o => `
-        <tr>
-            <td>${safe(o.id)}</td>
-
-            <td>
-                <strong>${safe(o.customer)}</strong><br>
-                <span class="muted">${safe(o.product)}</span>
-            </td>
-
-            <td>${safe(o.total)}</td>
-
-            <td>
-                <select aria-label="Payment status for ${safe(o.id)}"
-                    data-order-id="${safe(o.id)}" data-field="payment">
-                    ${options(['Unverified','Verified'],o.payment)}
-                </select>
-            </td>
-
-            <td>
-                <select aria-label="Order status for ${safe(o.id)}"
-                    data-order-id="${safe(o.id)}" data-field="status">
-                    ${options(Object.values(orderStatuses),o.status)}
-                </select>
-            </td>
-
-            <td>
-                <button class="action secondary"
-                    data-view-order="${safe(o.id)}">
-                    View
-                </button>
-            </td>
-        </tr>
-    `).join('') || empty(6);
+    <tr>
+      <td>${safe(o.id)}<br><span class="muted">${safe(formatDateTime(o.created))}</span></td>
+      <td>
+        <strong>${safe(o.customer)}</strong><br>
+        <span class="muted">${productLines(o.product)}</span>
+      </td>
+      <td>${safe(o.total)}</td>
+      <td>
+        <select aria-label="Payment status for ${safe(o.id)}"
+          data-order-id="${safe(o.id)}" data-field="payment">
+          ${options(['Unverified', 'Verified'], o.payment)}
+        </select>
+      </td>
+      <td>
+        <select aria-label="Order status for ${safe(o.id)}"
+          data-order-id="${safe(o.id)}" data-field="status">
+          ${options(Object.values(orderStatuses), o.status)}
+        </select>
+      </td>
+      <td>
+        <button class="action secondary"
+          data-view-order="${safe(o.id)}">
+          View
+        </button>
+      </td>
+    </tr>
+  `).join('') || empty(6);
 }
 
 async function updateOrder(id, field, value) {
@@ -290,17 +286,18 @@ function viewOrder(id) {
   const o = data.orders.find(o => o.id === id);
   if (!o) return;
   $('detail-content').innerHTML = `
-        <h2>Order ${safe(o.id)}</h2>
-        <p><b>Customer:</b> ${safe(o.customer)}</p>
-        <p><b>Contact:</b> ${safe(o.contact)}</p>
-        <p><b>Address:</b> ${safe(o.address)}</p>
-        <p><b>Product:</b> ${safe(o.product)}</p>
-        <p><b>Total:</b> ${safe(o.total)}</p>
-        <p><b>Payment reference:</b> ${safe(o.reference)}</p>
-        <p><b>Schedule:</b> ${safe(o.schedule)}</p>
-        <p><b>Special request:</b> ${safe(o.request)}</p>
-        <p>${status(o.status)} ${status(o.payment)}</p>
-    `;
+    <h2>Order ${safe(o.id)}</h2>
+    <p><b>Date ordered:</b> ${safe(formatDateTime(o.created))}</p>
+    <p><b>Customer:</b> ${safe(o.customer)}</p>
+    <p><b>Contact:</b> ${safe(o.contact)}</p>
+    <p><b>Address:</b> ${safe(o.address)}</p>
+    <p><b>Products:</b><br>${productLines(o.product)}</p>
+    <p><b>Total:</b> ${safe(o.total)}</p>
+    <p><b>Payment reference:</b> ${safe(o.reference)}</p>
+    <p><b>Schedule:</b> ${safe(o.schedule)}</p>
+    <p><b>Special request:</b> ${safe(o.request)}</p>
+    <p>${status(o.status)} ${status(o.payment)}</p>
+  `;
   $('details').showModal();
 }
 
@@ -325,33 +322,27 @@ function renderReviews() {
   $('review-list').innerHTML = data.reviews
     .filter(r => filter === 'All' || r.status === filter)
     .map(r => `
-            <article class="record">
-
-                <div class="record-head">
-                    <strong>${safe(r.customer)}</strong>
-                    ${status(r.status)}
-                </div>
-
-                <p class="stars" aria-label="${r.stars} out of 5 stars">
-                    ${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}
-                </p>
-
-                <p>${safe(r.message)}</p>
-
-                <div class="record-actions">
-                    <button class="action"
-                        data-review-id="${safe(r.id)}" data-review-status="Approved">
-                        Approve
-                    </button>
-
-                    <button class="action secondary"
-                        data-review-id="${safe(r.id)}" data-review-status="Rejected">
-                        Reject
-                    </button>
-                </div>
-
-            </article>
-        `).join('') || '<p class="empty">No matching reviews.</p>';
+      <article class="record">
+        <div class="record-head">
+          <div><strong>${safe(r.customer)}</strong><br><span class="muted">${safe(formatDateTime(r.created))}</span></div>
+          ${status(r.status)}
+        </div>
+        <p class="stars" aria-label="${r.stars} out of 5 stars">
+          ${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}
+        </p>
+        <p>${safe(r.message)}</p>
+        <div class="record-actions">
+          <button class="action"
+            data-review-id="${safe(r.id)}" data-review-status="Approved">
+            Approve
+          </button>
+          <button class="action secondary"
+            data-review-id="${safe(r.id)}" data-review-status="Rejected">
+            Reject
+          </button>
+        </div>
+      </article>
+    `).join('') || '<p class="empty">No matching reviews.</p>';
 }
 
 async function updateReview(id, value) {
@@ -383,69 +374,53 @@ function renderInquiries() {
   $('inquiry-list').innerHTML = data.inquiries
     .filter(i => filter === 'All' || i.status === filter)
     .map(i => `
-            <article class="record">
-
-                <div class="record-head">
-                    <strong>${safe(i.customer)}</strong>
-                    ${status(i.status)}
-                </div>
-
-                <p class="muted">${safe(i.email)}</p>
-                <p>${safe(i.message)}</p>
-
-                ${i.reply ? `<p class="muted"><b>Saved draft:</b> ${safe(i.reply)}</p>` : ''}
-
-                <div class="record-actions">
-                    <button class="action"
-                        data-reply-id="${safe(i.id)}">
-                        Write reply
-                    </button>
-
-                    <button class="action secondary"
-                        data-resolve-id="${safe(i.id)}">
-                        ${i.status === 'Open' ? 'Mark resolved' : 'Reopen'}
-                    </button>
-                </div>
-
-            </article>
-        `).join('') || '<p class="empty">No matching inquiries.</p>';
+      <article class="record">
+        <div class="record-head">
+          <div><strong>${safe(i.customer)}</strong><br><span class="muted">${safe(formatDateTime(i.created))}</span></div>
+          ${status(i.status)}
+        </div>
+        <p class="muted">${safe(i.email)}</p>
+        <p>${safe(i.message)}</p>
+        ${i.reply ? `<p class="muted"><b>Saved draft:</b> ${safe(i.reply)}</p>` : ''}
+        <div class="record-actions">
+          <button class="action"
+            data-reply-id="${safe(i.id)}">
+            Write reply
+          </button>
+          <button class="action secondary"
+            data-resolve-id="${safe(i.id)}">
+            ${i.status === 'Open' ? 'Mark resolved' : 'Reopen'}
+          </button>
+        </div>
+      </article>
+    `).join('') || '<p class="empty">No matching inquiries.</p>';
 }
 
 function replyInquiry(id) {
   const i = data.inquiries.find(i => i.id === id);
   if (!i) return;
   $('detail-content').innerHTML = `
-        <h2>Reply to inquiry</h2>
-
-        <p><b>To:</b> ${safe(i.email)}</p>
-
-        <p><b>Customer inquiry:</b></p>
-        <p>${safe(i.message)}</p>
-
-        <label for="reply-subject">Subject</label>
-        <input type="text" id="reply-subject"
-            value="Re: Your inquiry - Soleil Fleur">
-
-        <label for="reply">Your reply</label>
-
-        <textarea id="reply"
-            placeholder="Write your response here...">${safe(i.reply || '')}</textarea>
-
-        <p id="reply-error"></p>
-
-        <div class="record-actions">
-
-            <button type="button" class="action" id="send-reply">
-                Send Reply
-            </button>
-
-            <button type="button" class="action secondary"
-                data-save-reply="${safe(id)}">
-                Save Draft
-            </button>
-
-        </div>
-    `;
+    <h2>Reply to inquiry</h2>
+    <p><b>To:</b> ${safe(i.email)}</p>
+    <p><b>Customer inquiry:</b></p>
+    <p>${safe(i.message)}</p>
+    <label for="reply-subject">Subject</label>
+    <input type="text" id="reply-subject"
+      value="Re: Your inquiry - Soleil Fleur">
+    <label for="reply">Your reply</label>
+    <textarea id="reply"
+      placeholder="Write your response here...">${safe(i.reply || '')}</textarea>
+    <p id="reply-error"></p>
+    <div class="record-actions">
+      <button type="button" class="action" id="send-reply">
+        Send Reply
+      </button>
+      <button type="button" class="action secondary"
+        data-save-reply="${safe(id)}">
+        Save Draft
+      </button>
+    </div>
+  `;
   $('send-reply').addEventListener('click', () => {
     const subject = $('reply-subject').value.trim();
     const reply = $('reply').value.trim();
@@ -538,33 +513,26 @@ function renderProducts() {
   const cafe = products.filter(p => p.category === 'Café');
   function renderRows(items) {
     return items.map(p => `
-            <tr>
-                <td>
-                    <strong>${safe(p.name)}</strong>
-                </td>
-
-                <td>${safe(p.type)}</td>
-
-                <td>${safe(p.price)}</td>
-
-                <td>
-                    ${status(p.available ? 'Available' : 'Out of stock')}
-                </td>
-
-                <td>
-                    <label class="switch">
-
-                        <input type="checkbox"
-                            aria-label="Availability of ${safe(p.name)}"
-                            ${p.available ? 'checked' : ''}
-                            onchange="updateProduct(${p.id}, this.checked)">
-
-                        <span>${p.available ? 'On' : 'Off'}</span>
-
-                    </label>
-                </td>
-            </tr>
-        `).join('') || empty(5);
+      <tr>
+        <td>
+          <strong>${safe(p.name)}</strong>
+        </td>
+        <td>${safe(p.type)}</td>
+        <td>${safe(p.price)}</td>
+        <td>
+          ${status(p.available ? 'Available' : 'Out of stock')}
+        </td>
+        <td>
+          <label class="switch">
+            <input type="checkbox"
+              aria-label="Availability of ${safe(p.name)}"
+              ${p.available ? 'checked' : ''}
+              onchange="updateProduct(${p.id}, this.checked)">
+            <span>${p.available ? 'On' : 'Off'}</span>
+          </label>
+        </td>
+      </tr>
+    `).join('') || empty(5);
   }
   $('flower-list').innerHTML = renderRows(flowers);
   $('cafe-list').innerHTML = renderRows(cafe);
@@ -575,9 +543,7 @@ function renderProducts() {
 async function updateProduct(id, value) {
   const p = data.products.find(p => p.id === id);
   if (!p) return;
-  const productId = p.name.toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+  const productId = productDocumentId(p.name);
   try {
     await setDoc(doc(db, "products", productId), {
       name: p.name,
@@ -662,39 +628,37 @@ const adminLogin = $('admin-login');
 const loginMessage = $('login-message');
 const logoutButton = $('admin-logout');
 const adminNav = document.querySelector('.sidebar nav');
-const adminMenuToggle = document.getElementById("admin-menu-toggle");
-const adminSidebar = document.querySelector(".sidebar");
-
-function closeAdminMenu() {
-  adminSidebar.classList.remove("menu-open");
-  adminMenuToggle.textContent = "☰";
-  adminMenuToggle.setAttribute("aria-expanded", "false");
-  adminMenuToggle.setAttribute("aria-label", "Open navigation");
-}
-
-adminMenuToggle.addEventListener("click", () => {
-  const open = adminSidebar.classList.toggle("menu-open");
-  adminMenuToggle.textContent = open ? "×" : "☰";
-  adminMenuToggle.setAttribute("aria-expanded", String(open));
-  adminMenuToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
-});
-
-adminNav.querySelectorAll(".nav").forEach(button => {
-  button.addEventListener("click", closeAdminMenu);
-});
-
-document.addEventListener("click", event => {
-  if (!adminNav.contains(event.target) && !adminMenuToggle.contains(event.target)) {
-    closeAdminMenu();
-  }
-});
-
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeAdminMenu();
-});
+const adminMenuToggle = document.getElementById('admin-menu-toggle');
+const adminSidebar = document.querySelector('.sidebar');
 const adminNotice = document.querySelector('.notice');
 
+function closeAdminMenu() {
+  if (!adminMenuToggle || !adminSidebar) return;
+  adminSidebar.classList.remove('menu-open');
+  adminMenuToggle.textContent = '☰';
+  adminMenuToggle.setAttribute('aria-expanded', 'false');
+  adminMenuToggle.setAttribute('aria-label', 'Open navigation');
+}
+
+if (adminMenuToggle && adminSidebar) {
+  adminMenuToggle.addEventListener('click', () => {
+    if (adminNav.hidden) return;
+    const open = adminSidebar.classList.toggle('menu-open');
+    adminMenuToggle.textContent = open ? '×' : '☰';
+    adminMenuToggle.setAttribute('aria-expanded', String(open));
+    adminMenuToggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+  });
+  adminNav.querySelectorAll('.nav').forEach(button => button.addEventListener('click', closeAdminMenu));
+  document.addEventListener('click', event => {
+    if (!adminNav.contains(event.target) && !adminMenuToggle.contains(event.target)) closeAdminMenu();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeAdminMenu();
+  });
+}
+
 function hideAdminPages() {
+  closeAdminMenu();
   stopMessages();
   adminNav.hidden = true;
   adminNotice.hidden = true;
@@ -751,7 +715,7 @@ onAuthStateChanged(auth, user => {
         docId: record.id,
         id: 'SF-' + record.id,
         customer: o.name || '—',
-        product: [o.bouquet, o.coffee].filter(Boolean).join(' / ') || '—',
+        product: formatOrderProducts(o),
         total: '₱' + (o.total ?? 0),
         payment: o.payment === 'Verified' ? 'Verified' : 'Unverified',
         status: orderStatuses[o.status] || 'Unknown',
@@ -790,13 +754,11 @@ onSnapshot(collection(db, "products"), snapshot => {
   snapshot.forEach(record => {
     products[record.id] = record.data();
   });
-  data.products = defaults.products.map(p => {
-    const productId = p.name.toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
+  data.products = defaultProducts.map(p => {
+    const productId = productDocumentId(p.name);
     return {
       ...p,
-      available: products[productId]?.available !== false
+      available: products[productId]?.available === true
     };
   });
   renderProducts();
