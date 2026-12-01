@@ -4,10 +4,8 @@ import {
   getFirestore, 
   collection, 
   addDoc, 
-  getDocs, 
   query, 
-  where, 
-  limit,
+  where,
   serverTimestamp, 
   doc, 
   getDoc, 
@@ -26,20 +24,27 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+getAnalytics(app);
 const db = getFirestore(app);
 
 const orderForm = document.getElementById("order-form");
 const nameInput = document.getElementById("order-name");
 const contactInput = document.getElementById("order-contact");
 const addressInput = document.getElementById("order-address");
-const bouquetSelect = document.getElementById("order-bouquet");
-const coffeeSelect = document.getElementById("order-coffee");
+const orderMethod = document.getElementById("order-method");
+const deliveryAddressBox = document.getElementById("delivery-address-box");
+const productList = document.getElementById("order-products");
+const flowerList = document.getElementById("order-flowers");
+const coffeeList = document.getElementById("order-drinks");
+const addFlowerButton = document.getElementById("add-flower");
+const addCoffeeButton = document.getElementById("add-coffee");
+const bouquetSummary = document.getElementById("bouquet-quantity-summary");
+const coffeeSummary = document.getElementById("coffee-quantity-summary");
 const dateInput = document.getElementById("order-date");
 const giftInput = document.getElementById("order-gift");
 const totalText = document.getElementById("order-total");
 const messageText = document.getElementById("order-message");
-const submitButton = orderForm.querySelector("button");
+const submitButton = orderForm.querySelector('button[type="submit"]');
 
 const reviewForm = document.getElementById("review-form");
 const reviewFormNameInput = document.getElementById("review-name");
@@ -61,6 +66,11 @@ const reviewCount = document.getElementById("review-count");
 
 let availabilityReady = false;
 let productAvailability = {};
+let orderProducts = [];
+let rowNumber = 0;
+const maxEntries = 5;
+const maxBouquets = 10;
+const maxDrinks = 50;
 
 function showToast(title, message, success = true) {
   document.querySelector(".toast")?.remove();
@@ -73,9 +83,7 @@ function showToast(title, message, success = true) {
   description.textContent = message;
   toast.append(heading, description);
   document.body.appendChild(toast);
-  setTimeout(() => {
-    toast.remove();
-  }, 5000);
+  setTimeout(() => toast.remove(), 5000);
 }
 
 function displayError(field, message) {
@@ -88,13 +96,10 @@ function displayError(field, message) {
 
 function checkForm(form) {
   let valid = true;
-  form.querySelectorAll(".field-error").forEach(error => {
-    error.remove();
-  });
-  form.querySelectorAll(".invalid-field").forEach(field => {
-    field.classList.remove("invalid-field");
-  });
+  form.querySelectorAll(".field-error").forEach(error => error.remove());
+  form.querySelectorAll(".invalid-field").forEach(field => field.classList.remove("invalid-field"));
   form.querySelectorAll("[required]").forEach(field => {
+    if (field.disabled) return;
     if (field.type === "radio") {
       if (field.validity.valueMissing) {
         displayError(field.closest(".star-rating"), "Please select a star rating.");
@@ -118,9 +123,9 @@ function checkForm(form) {
       displayError(contactInput, "Please enter a valid mobile number.");
       valid = false;
     }
-    if (!bouquetSelect.value && !coffeeSelect.value) {
-      displayError(bouquetSelect, "Please select a bouquet or coffee.");
-      coffeeSelect.classList.add("invalid-field");
+    const productError = validateProducts();
+    if (productError) {
+      displayError(productList, productError);
       valid = false;
     }
     if (dateInput.value && new Date(dateInput.value) <= new Date()) {
@@ -131,55 +136,118 @@ function checkForm(form) {
   return valid;
 }
 
-function validateOrder() {
-  const errors = [];
-  if (nameInput.value.trim() === "") {
-    errors.push("Please enter your full name.");
-  }
-  const phone = contactInput.value.replace(/[\s-]/g, "");
-  if (!/^09\d{9}$/.test(phone)) {
-    errors.push("Please enter a valid mobile number (e.g. 09xx xxx xxxx).");
-  }
-  if (addressInput.value.trim() === "") {
-    errors.push("Please enter a delivery or pickup address.");
-  }
-  if (getPrice(bouquetSelect.value) === 0 && getPrice(coffeeSelect.value) === 0) {
-    errors.push("Please choose a bouquet or a coffee.");
-  }
-  if (dateInput.value === "") {
-    errors.push("Please choose a pickup or delivery date and time.");
-  } else if (new Date(dateInput.value) < new Date()) {
-    errors.push("The date and time must be in the future.");
-  }
-  return errors;
+function updateOrderMethod() {
+  const delivery = orderMethod.value === "delivery";
+  deliveryAddressBox.hidden = !delivery;
+  addressInput.required = delivery;
+  addressInput.disabled = !delivery;
+  if (!delivery) addressInput.value = "";
 }
 
-function validateReview(review) {
-  const errors = [];
-  if (review.rating === 0) {
-    errors.push("Please choose a star rating");
-  }
-  if (review.review === "") {
-    errors.push("Please enter your review");
-  }
-  if (review.review.length > 1000) {
-    errors.push("Your review is too long (1000 characters max)");
-  }
-  return errors;
+function fillProductOptions(select) {
+  const selected = select.value;
+  const category = select.closest(".order-item").dataset.category;
+  select.replaceChildren(new Option(category === "Flowers" ? "Choose a bouquet" : "Choose a drink", ""));
+  orderProducts.filter(p => p.category === category).forEach(p => {
+    const option = new Option(p.name + " - ₱" + p.price, p.id);
+    option.disabled = p.available !== true;
+    if (option.disabled) option.textContent += " — Out of Stock";
+    select.appendChild(option);
+  });
+  select.value = selected;
+  if (select.selectedIndex === -1) select.value = "";
 }
 
-function validateContact() {
-  let errors = [];
-  if (contactFormNameInput.value.trim() === "") {
-    errors.push("Please enter your full name");
+function getRows() {
+  return Array.from(productList.querySelectorAll(".order-item"));
+}
+
+function getRowProduct(row) {
+  return orderProducts.find(p => p.id === row.querySelector(".order-product").value &&
+    p.category === row.dataset.category);
+}
+
+function getOrderItems() {
+  return getRows().map(row => {
+    const p = getRowProduct(row);
+    const quantity = Number(row.querySelector(".order-quantity").value);
+    if (!p || !Number.isInteger(quantity) || quantity < 1 || quantity > maxDrinks) return null;
+    return { productId: p.id, name: p.name, category: p.category, unitPrice: p.price, quantity };
+  }).filter(Boolean);
+}
+
+function countCategory(items, category) {
+  return items.filter(item => item.category === category)
+    .reduce((sum, item) => sum + item.quantity, 0);
+}
+
+function validateProducts() {
+  const rows = getRows();
+  const items = getOrderItems();
+  if (!availabilityReady) return "Product availability could not be verified. Please try again.";
+  if (rows.length < 1 || rows.length > maxEntries || items.length !== rows.length) {
+    return "Please select valid products and quantities for every entry.";
   }
-  if (contactFormEmail.value.trim() === "") {
-    errors.push("Please enter your email");
-  }
-  if (contactFormMessage.value.trim() === "") {
-    errors.push("Please enter your message");
-  }
-  return errors;
+  if (rows.some(row => getRowProduct(row)?.available !== true)) return "Please remove unavailable products.";
+  if (countCategory(items, "Flowers") > maxBouquets) return `Maximum of ${maxBouquets} bouquets per order.`;
+  if (countCategory(items, "Café") > maxDrinks) return `Maximum of ${maxDrinks} café drinks per order.`;
+  return "";
+}
+
+function formatOrderItem(item) {
+  return item.quantity + " × " + item.name + " — ₱" + (item.unitPrice * item.quantity).toLocaleString("en-PH");
+}
+
+function updateTotal() {
+  getRows().forEach(row => {
+    const p = getRowProduct(row);
+    const quantity = row.querySelector(".order-quantity");
+    const n = Number(quantity.value);
+    row.querySelector(".item-subtotal").textContent = "Subtotal: ₱" +
+      (p && Number.isInteger(n) && n > 0 && n <= maxDrinks ? (p.price * n).toLocaleString("en-PH") : "0");
+  });
+  const items = getOrderItems();
+  const total = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  totalText.textContent = "Total: ₱" + total.toLocaleString("en-PH");
+  const bouquets = countCategory(items, "Flowers");
+  const drinks = countCategory(items, "Café");
+  bouquetSummary.textContent = `${bouquets} / ${maxBouquets} bouquets` + (bouquets > maxBouquets ? " — Reduce quantities." : "");
+  coffeeSummary.textContent = `${drinks} / ${maxDrinks} drinks` + (drinks > maxDrinks ? " — Reduce quantities." : "");
+  document.getElementById("selected-bouquet").textContent = items.filter(item => item.category === "Flowers").map(formatOrderItem).join("\n") || "No bouquets selected.";
+  document.getElementById("selected-coffee").textContent = items.filter(item => item.category === "Café").map(formatOrderItem).join("\n") || "No drinks selected.";
+  const limitReached = getRows().length >= maxEntries;
+  addFlowerButton.disabled = limitReached || bouquets >= maxBouquets;
+  addCoffeeButton.disabled = limitReached || drinks >= maxDrinks;
+  return total;
+}
+
+function addProductRow(category) {
+  const maximum = category === "Flowers" ? maxBouquets : maxDrinks;
+  if (getRows().length >= maxEntries || countCategory(getOrderItems(), category) >= maximum) return;
+  const id = ++rowNumber;
+  const row = document.createElement("div");
+  row.className = "order-item";
+  row.dataset.category = category;
+  row.innerHTML = `
+    <div class="product-field">
+      <label for="product-${id}">${category === "Flowers" ? "Bouquet" : "Drink"}</label>
+      <select id="product-${id}" class="order-product" required></select>
+    </div>
+    <div>
+      <label for="quantity-${id}">Quantity</label>
+      <input id="quantity-${id}" type="number" class="order-quantity" min="1" max="${maximum}" step="1" value="1" required>
+    </div>
+    <button type="button" class="remove-order-item">Remove</button>
+    <p class="item-subtotal">Subtotal: ₱0</p>
+  `;
+  (category === "Flowers" ? flowerList : coffeeList).appendChild(row);
+  fillProductOptions(row.querySelector(".order-product"));
+  row.querySelector(".remove-order-item").addEventListener("click", () => {
+    row.remove();
+    updateTotal();
+    if (orderForm.querySelector(".field-error")) checkForm(orderForm);
+  });
+  updateTotal();
 }
 
 function availabilityId(name) {
@@ -192,78 +260,45 @@ function updateAvailability() {
   document.querySelectorAll("#flowers .card, #cafe .card").forEach(card => {
     const name = card.querySelector("h3").textContent.trim();
     const id = availabilityId(name);
-    const available = productAvailability[id] !== false;
+    const available = productAvailability[id] === true;
     let label = card.querySelector(".availability");
     if (!label) {
       label = document.createElement("span");
       label.className = "availability";
       card.appendChild(label);
     }
-    label.textContent = available
-      ? "Available"
-      : "Out of Stock";
+    label.textContent = available ? "Available" : "Out of Stock";
     card.classList.toggle("out-of-stock", !available);
   });
-  const moneyNames = {
-    "10 Bills": "10pcs Bills simple design",
-    "30 pcs": "30 pcs simple arrangement with flowers",
-    "Tumbelina": "Fresh Flowers Tumbelina",
-    "Premium Arrangement": "With Flowers Premium Arrangement",
-    "70 Bills": "Flowers with 70 Bills",
-    "80 pcs": "Full Bloom with 80 pcs bills",
-    "100 pcs": "Flowers with 100 pcs bills",
-    "150 Bills": "Flowers with 150 pcs bills"
-  };
-  [bouquetSelect, coffeeSelect].forEach(select => {
-    Array.from(select.options).forEach(option => {
-      if (!option.value) return;
-      if (!option.dataset.originalLabel) {
-        option.dataset.originalLabel = option.textContent;
-        option.value = option.value;
-      }
-      let name = option.value
-        .replace(/\s*-\s*₱\s*\d+$/, "")
-        .replace(/^Money Bouquet /, "")
-        .trim();
-      name = moneyNames[name] || name;
-      const id = availabilityId(name);
-      const available = productAvailability[id] !== false;
-      option.disabled = !available;
-      option.textContent = option.dataset.originalLabel +
-        (available ? "" : " — Out of Stock");
-    });
-  });
+  getRows().forEach(row => fillProductOptions(row.querySelector(".order-product")));
+  updateTotal();
 }
+
+orderMethod.addEventListener("change", updateOrderMethod);
+updateOrderMethod();
+addFlowerButton.addEventListener("click", () => addProductRow("Flowers"));
+addCoffeeButton.addEventListener("click", () => addProductRow("Café"));
+productList.addEventListener("change", updateTotal);
+productList.addEventListener("input", updateTotal);
+updateTotal();
 
 onSnapshot(collection(db, "products"), { includeMetadataChanges: true }, snapshot => {
   productAvailability = {};
-  snapshot.forEach(record => {
-    productAvailability[record.id] = record.data().available;
-  });
+  orderProducts = snapshot.docs.map(record => ({ ...record.data(), id: record.id }))
+    .filter(p => typeof p.name === "string" && /^[a-z0-9-]+$/.test(p.id) &&
+      Number.isSafeInteger(p.price) && p.price > 0 && ["Flowers", "Café"].includes(p.category))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  orderProducts.forEach(p => productAvailability[p.id] = p.available);
   availabilityReady = !snapshot.metadata.fromCache;
   updateAvailability();
 }, error => {
   availabilityReady = false;
   console.error(error);
+  showToast("Unable to load products", "Please refresh the page and try again.", false);
 });
-
-function getPrice(optionText) {
-  const match = optionText.match(/(\d+)$/);
-  return match ? Number(match[1]) : 0;
-}
-
-function updateTotal() {
-  const total = getPrice(bouquetSelect.value) + getPrice(coffeeSelect.value);
-  totalText.textContent = "Total: ₱" + total;
-  return total;
-}
-
-bouquetSelect.addEventListener("change", updateTotal);
-coffeeSelect.addEventListener("change", updateTotal);
 
 reviewDescription.required = true;
 document.getElementById("s5").required = true;
-addressInput.required = true;
 dateInput.required = true;
 const paymentReferenceField = document.getElementById("order-reference");
 if (paymentReferenceField) paymentReferenceField.required = true;
@@ -285,22 +320,37 @@ if (paymentReferenceField) paymentReferenceField.required = true;
   form.addEventListener("change", updateErrors);
 });
 
-orderForm.addEventListener("submit", function (event) {
-  const unavailable = [bouquetSelect, coffeeSelect]
-    .some(select => select.value && select.selectedOptions[0]?.disabled);
-  if (!availabilityReady || unavailable) {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    showToast("Unable to place order", unavailable
-      ? "Please remove the out-of-stock product."
-      : "Product availability could not be verified.", false);
+function validateOrder() {
+  const errors = [];
+  if (nameInput.value.trim() === "") {
+    errors.push("Please enter your full name.");
   }
-}, true);
+  const phone = contactInput.value.replace(/[\s-]/g, "");
+  if (!/^09\d{9}$/.test(phone)) {
+    errors.push("Please enter a valid mobile number (e.g. 09xx xxx xxxx).");
+  }
+  if (!["pickup", "delivery"].includes(orderMethod.value)) {
+    errors.push("Please select pickup or delivery.");
+  }
+  if (orderMethod.value === "delivery" && !addressInput.value.trim()) {
+    errors.push("Please enter your delivery address.");
+  }
+  const productError = validateProducts();
+  if (productError) errors.push(productError);
+  if (dateInput.value === "") {
+    errors.push("Please choose a pickup or delivery date and time.");
+  } else if (new Date(dateInput.value) < new Date()) {
+    errors.push("The date and time must be in the future.");
+  }
+  return errors;
+}
 
 orderForm.addEventListener("submit", async function (event) {
   event.preventDefault();
+  if (submitButton.disabled) return;
   const errors = validateOrder();
   if (errors.length > 0) {
+    messageText.className = "form-failed";
     messageText.textContent = errors.join(" ");
     return;
   }
@@ -317,9 +367,8 @@ orderForm.addEventListener("submit", async function (event) {
   const order = {
     name: nameInput.value.trim(),
     contact: contactInput.value.trim(),
-    address: addressInput.value.trim(),
-    bouquet: getPrice(bouquetSelect.value) > 0 ? bouquetSelect.value : "",
-    coffee: getPrice(coffeeSelect.value) > 0 ? coffeeSelect.value : "",
+    address: orderMethod.value === "pickup" ? "Pick-up at Soleil Fleur" : "Delivery: " + addressInput.value.trim(),
+    items: getOrderItems(),
     when: dateInput.value,
     gift: giftInput.value.trim(),
     reference: referenceInput.value.trim(),
@@ -334,18 +383,17 @@ orderForm.addEventListener("submit", async function (event) {
     const orderId = "SF-" + docRef.id;
     const batch = writeBatch(db);
     batch.set(docRef, order);
-    batch.set(doc(db, "orderTracking", docRef.id), {
-      status: "new"
-    });
+    batch.set(doc(db, "orderTracking", docRef.id), { status: "new" });
     await batch.commit();
     messageText.className = "form-success";
     messageText.textContent = "Order submitted successfully! Your Order ID is: " +
       orderId + ". Please save this ID to track your order.";
     try {
       orderForm.reset();
+      updateOrderMethod();
+      flowerList.replaceChildren();
+      coffeeList.replaceChildren();
       updateTotal();
-      bouquetSelect.dispatchEvent(new Event("change"));
-      coffeeSelect.dispatchEvent(new Event("change"));
       showOrderConfirmation(orderId, order);
     } catch (popupError) {
       console.error("Order saved, but confirmation failed:", popupError);
@@ -363,7 +411,10 @@ orderForm.addEventListener("submit", async function (event) {
 function showOrderConfirmation(orderId, order) {
   document.getElementById("confirmation-id").textContent = orderId;
   document.getElementById("confirmation-name").textContent = order.name;
-  document.getElementById("confirmation-product").textContent = [order.bouquet, order.coffee].filter(Boolean).join(" / ");
+  document.getElementById("confirmation-product").textContent = ["Flowers", "Café"].map(category => {
+    const items = order.items.filter(item => item.category === category);
+    return items.length ? (category === "Flowers" ? "Flower bouquets" : "Café drinks") + ":\n" + items.map(formatOrderItem).join("\n") : "";
+  }).filter(Boolean).join("\n\n");
   document.getElementById("confirmation-total").textContent = "₱" + order.total;
   document.getElementById("confirmation-date").textContent = new Date(order.when).toLocaleString("en-PH", {
     dateStyle: "long",
@@ -434,6 +485,20 @@ function getRating() {
   return checked ? Number(checked.id.replace("s", "")) : 0;
 }
 
+function validateReview(review) {
+  const errors = [];
+  if (review.rating === 0) {
+    errors.push("Please choose a star rating");
+  }
+  if (review.review === "") {
+    errors.push("Please enter your review");
+  }
+  if (review.review.length > 1000) {
+    errors.push("Your review is too long (1000 characters max)");
+  }
+  return errors;
+}
+
 reviewForm.addEventListener("submit", async function (event) {
   event.preventDefault();
   reviewSubmitButton.disabled = true;
@@ -489,6 +554,20 @@ onSnapshot(approvedReviews, snapshot => {
   console.error(error);
   reviewCount.textContent = "Unable to load reviews.";
 });
+
+function validateContact() {
+  const errors = [];
+  if (contactFormNameInput.value.trim() === "") {
+    errors.push("Please enter your full name");
+  }
+  if (contactFormEmail.value.trim() === "") {
+    errors.push("Please enter your email");
+  }
+  if (contactFormMessage.value.trim() === "") {
+    errors.push("Please enter your message");
+  }
+  return errors;
+}
 
 contactForm.addEventListener("submit", async function (event) {
   event.preventDefault();
