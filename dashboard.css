@@ -100,6 +100,15 @@ input, select, textarea {
   font-size: .9rem;
 }
 
+.record-date {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #75634f;
+  line-height: 1.5;
+  margin-top: 5px;
+}
+
 .empty {
   text-align: center;
   padding: 25px;
@@ -410,95 +419,12 @@ dialog textarea {
   max-width: 90vw;
 }
 
-.admin-menu-toggle {
-  display: none;
-}
-
 @media (max-width: 800px) {
-  body {
-    grid-template-columns: 1fr;
-  }
-  .sidebar {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    height: auto;
-    padding: 14px 18px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .brand {
-    padding: 0;
-    font-size: 1.7rem;
-  }
-  .brand img {
-    width: 38px;
-  }
-  .brand i {
-    font-size: 1.9rem;
-  }
-  .brand small {
-    font-size: .65rem;
-    letter-spacing: 2px;
-  }
-  .admin-menu-toggle {
-    display: block;
-    flex-shrink: 0;
-    background: transparent;
-    color: var(--cream);
-    border: 1px solid #ffffff30;
-    border-radius: 8px;
-    padding: 5px 12px;
-    font-size: 24px;
-  }
-  nav[hidden] + .admin-menu-toggle {
-    display: none;
-  }
-  .sidebar nav {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: min(280px, 80vw);
-    height: 100dvh;
-    padding: 30px 18px;
-    background: var(--green);
-    border: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    z-index: 22;
-    transform: translateX(-100%);
-    visibility: hidden;
-    transition: transform .3s ease, visibility .3s;
-    overflow-y: auto;
-  }
-  .sidebar.menu-open nav {
-    transform: translateX(0);
-    visibility: visible;
-  }
-  .sidebar.menu-open::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: #00000060;
-    z-index: 21;
-  }
-  .sidebar.menu-open .admin-menu-toggle {
-    position: fixed;
-    top: 15px;
-    right: 15px;
-    z-index: 23;
-    background: var(--green);
-  }
-  
-  .nav {
-    width: 100%;
-    padding: 15px;
-  }
-  
-  .sidebar-note {display: none;}
-  .panel, .record {padding: 15px;}
-  .toolbar h2 {width: 100%;}
+  body { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; padding: 18px; }
+  .brand { padding-bottom: 12px; }
+  nav { display: flex; flex-wrap: wrap; padding-top: 12px; }
+  .sidebar-note { display: none; }
+  .panel, .record { padding: 15px; }
+  .toolbar h2 { width: 100%; }
 }
