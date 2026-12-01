@@ -20,18 +20,13 @@
         <small>ADMIN PORTAL</small>
       </div>
     </a>
-
-    <button type="button" id="admin-menu-toggle"
-      aria-expanded="false" aria-label="Open navigation">
-      ☰
-    </button>
-    
-    <nav aria-label="Admin navigation" hidden>
+    <nav id="admin-navigation" aria-label="Admin navigation" hidden>
       <button class="nav active" data-page="orders" aria-current="page">Orders</button>
       <button class="nav" data-page="reviews">Reviews</button>
       <button class="nav" data-page="inquiries">Inquiries</button>
       <button class="nav" data-page="products">Product Availability</button>
     </nav>
+    <button type="button" class="admin-menu-toggle" id="admin-menu-toggle" aria-label="Open navigation" aria-controls="admin-navigation" aria-expanded="false">☰</button>
     <p class="sidebar-note">Flowers &amp; Café<br>Daet, Camarines Norte</p>
   </aside>
 
@@ -72,16 +67,14 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>Order ID</th>
-                <th>Customer / Product</th>
-                <th>Total</th>
-                <th>Payment</th>
-                <th>Status</th>
-                <th>Details</th>
-              </tr>
-            </thead>
+            <thead><tr>
+              <th>Order ID</th>
+              <th>Customer / Product</th>
+              <th>Total</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th>Details</th>
+            </tr></thead>
             <tbody id="order-list"></tbody>
           </table>
         </div>
@@ -141,33 +134,28 @@
             <h2>Flower Collection</h2>
             <div class="table-wrap">
               <table>
-                <thead>
-                  <tr>
-                    <th>Product</th>
-                    <th>Category</th>
-                    <th>Price</th>
-                    <th>Status</th>
-                    <th>Available for orders</th>
-                  </tr>
-                </thead>
+                <thead><tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Available for orders</th>
+                </tr></thead>
                 <tbody id="flower-list"></tbody>
               </table>
             </div>
           </div>
-
           <div class="product-group" id="cafe-group">
             <h2>Café Menu</h2>
             <div class="table-wrap">
               <table>
-                <thead>
-                  <tr>
-                    <th>Product</th>
-                    <th>Category</th>
-                    <th>Price</th>
-                    <th>Status</th>
-                    <th>Available for orders</th>
-                  </tr>
-                </thead>
+                <thead><tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Available for orders</th>
+                </tr></thead>
                 <tbody id="cafe-list"></tbody>
               </table>
             </div>
