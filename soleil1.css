@@ -1,3 +1,4 @@
+/* ---------- GLOBAL RESET AND BASE STYLES ---------- */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 html { scroll-behavior: smooth; scroll-padding-top: 90px; }
@@ -13,12 +14,23 @@ body {
   overflow-x: hidden;
 }
 
+/* Falling leaves background */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("falling-leaves-transparent.webp") center / cover no-repeat;
+  pointer-events: none;
+}
+
 a { text-decoration: none; color: inherit; }
 
 img { display: block; max-width: 100%; }
 
 section { width: 100%; padding: clamp(40px, 6vw, 80px); border-bottom: 1px solid #e2d5ba; }
 
+/* ---------- TYPOGRAPHY ---------- */
 h1, h2, h3 { font-family: "Cormorant Garamond", serif; font-weight: 500; }
 
 h1 {
@@ -60,6 +72,7 @@ h3 { font-size: clamp(21px, 2.5vw, 28px); }
   color: inherit;
 }
 
+/* ---------- SHARED BUTTONS ---------- */
 .button, button {
   display: inline-block;
   background: #0b321c;
@@ -76,6 +89,7 @@ h3 { font-size: clamp(21px, 2.5vw, 28px); }
 
 .button:hover, button:hover { background: #a8743b; transform: translateY(-2px); }
 
+/* ---------- SHARED FORM STYLES ---------- */
 form {
   max-width: 600px;
   width: 100%;
@@ -104,6 +118,7 @@ input:focus, textarea:focus, select:focus { outline: 2px solid #a8743b; border-c
 
 form label { display: block; margin-bottom: 10px; color: #5b3a24; }
 
+/* ---------- TOPBAR AND NAVIGATION ---------- */
 .topbar {
   background: #354915;
   min-height: 25px;
@@ -128,6 +143,7 @@ form label { display: block; margin-bottom: 10px; color: #5b3a24; }
   flex-wrap: nowrap;
 }
 
+/* Logo and brand typography */
 .logo {
   font-family: "Cormorant Garamond", serif;
   font-size: 35px;
@@ -155,6 +171,7 @@ form label { display: block; margin-bottom: 10px; color: #5b3a24; }
   text-align: left;
 }
 
+/* Navigation links */
 nav {
   display: flex;
   align-items: center;
@@ -168,6 +185,7 @@ nav a { padding: 8px; font-size: 0.875rem; color: #5b3a24; }
 
 nav a:hover { color: #0b321c; }
 
+/* ---------- 01. HOME ---------- */
 .hero {
   background: #1d3d28 url("homepage bg.webp");
   background-size: cover;
@@ -195,6 +213,7 @@ nav a:hover { color: #0b321c; }
 
 .hero-text h1 { font-size: clamp(36px, 5.5vw, 80px); }
 
+/* Window animation and decorative lights */
 #home .window-container {
   position: relative;
   width: 45%;
@@ -218,6 +237,7 @@ nav a:hover { color: #0b321c; }
 
 .light-right { right: 13%; }
 
+/* ---------- 02. FLOWERS AND SHARED PRODUCT STYLES ---------- */
 #flowers .product-title, #cafe .product-title {
   font-size: clamp(22px, 3vw, 30px);
   font-weight: 600;
@@ -243,6 +263,7 @@ nav a:hover { color: #0b321c; }
 
 .card:hover h3 { color: #0b321c; }
 
+/* Product availability indicators */
 .availability {
   display: block;
   width: fit-content;
@@ -259,6 +280,7 @@ nav a:hover { color: #0b321c; }
 
 .out-of-stock .availability { background: #f0dddd; color: #943b3b; }
 
+/* Product images */
 .produkto {
   width: 95%;
   height: 95%;
@@ -279,6 +301,7 @@ nav a:hover { color: #0b321c; }
   justify-content: center;
 }
 
+/* ---------- 03. CAFE ---------- */
 #cafe .cafe-featured {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
@@ -298,6 +321,7 @@ nav a:hover { color: #0b321c; }
 
 #cafe .cafe-product-name h3 { margin: 0; }
 
+/* Best Seller highlight */
 #cafe .best-seller {
   display: inline-block;
   padding: 3px 10px;
@@ -310,6 +334,7 @@ nav a:hover { color: #0b321c; }
   white-space: nowrap;
 }
 
+/* Text-based cafe catalog */
 #cafe .cafe-menu-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 
 #cafe .cafe-menu {
@@ -343,6 +368,7 @@ nav a:hover { color: #0b321c; }
 
 #cafe .cafe-menu-item:hover { transform: none; }
 
+/* ---------- 04. PROMOTIONS ---------- */
 #promotions { padding-block: clamp(24px, 3vw, 40px); }
 
 #promotions > .small-title, #promotions > h2, #promotions > .text { max-width: 760px; margin-left: 0; margin-right: 0; }
@@ -382,6 +408,7 @@ nav a:hover { color: #0b321c; }
   flex-shrink: 0;
 }
 
+/* Coming soon placeholder */
 .coming-soon {
   width: 100%;
   height: 300px;
@@ -422,6 +449,7 @@ nav a:hover { color: #0b321c; }
 
 .promotion-card p:not(.small-title) { font-size: 1rem; }
 
+/* Loyalty rewards and expandable instructions */
 #promotions .loyalty-details {
   background: transparent;
   border: none;
@@ -466,6 +494,7 @@ nav a:hover { color: #0b321c; }
 
 .loyalty-note { font-size: 0.875rem; font-style: italic; }
 
+/* ---------- 05. FAQS AND SHARED EXPANDABLE PANELS ---------- */
 details {
   width: 100%;
   background: white;
@@ -480,6 +509,7 @@ summary { font-family: "Cormorant Garamond", serif; font-size: clamp(19px, 2vw, 
 
 details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
 
+/* ---------- 06. GALLERY ---------- */
 #gallery .gallery-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -532,8 +562,10 @@ details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
 
 #gallery .gallery-caption p { font-size: clamp(0.875rem, 3.3cqw, 1.125rem); margin-top: 5px; }
 
+/* ---------- 07. ABOUT ---------- */
 .story p { margin-bottom: 18px; line-height: 1.8; }
 
+/* Show more and show less controls */
 .story-toggle, .story-content { display: none; }
 
 .showmore, .showless {
@@ -552,6 +584,7 @@ details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
 
 .showless { margin-top: 15px; }
 
+/* About layout and photographs */
 #about .about-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -596,6 +629,7 @@ details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
 
 #about .showmore:hover, #about .showless:hover { background: #a8743b; transform: translateY(-3px); }
 
+/* ---------- 08. HOW TO ORDER ---------- */
 .box, .note {
   width: 100%;
   max-width: 900px;
@@ -623,6 +657,7 @@ details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
 
 .note { background: #f2f6ed; color: #294529; }
 
+/* ---------- 09. MAP ---------- */
 .map-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -642,6 +677,7 @@ details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
 
 #map .button { width: fit-content; }
 
+/* ---------- 10. REVIEWS ---------- */
 #reviews .two-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -655,6 +691,7 @@ details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
 
 .form-title { font-size: clamp(26px, 3vw, 38px); align-self: end; margin-bottom: 20px; }
 
+/* Customer review cards */
 .review-list {
   width: 100%;
   height: 512px;
@@ -686,6 +723,7 @@ details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
 
 .who { font-size: 0.875rem; color: #5b3a24; margin-top: 8px; }
 
+/* Review form */
 .review-form {
   width: 100%;
   max-width: none;
@@ -706,6 +744,7 @@ details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
 
 .review-form button { width: 100%; border-radius: 9px; }
 
+/* Interactive star rating */
 .star-rating { display: flex; flex-direction: row-reverse; justify-content: flex-end; }
 
 .star-rating input { display: none; }
@@ -722,6 +761,7 @@ details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
   color: #d29a4a;
 }
 
+/* ---------- 11. INQUIRE ---------- */
 .contact-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
@@ -749,6 +789,7 @@ details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
 
 .contact-value a:hover { color: #a8743b; }
 
+/* Shared inquiry and order form styles */
 #contact .contact-form, #order .order-form {
   width: 100%;
   max-width: none;
@@ -778,6 +819,7 @@ details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
 
 #contact .contact-form button:hover { background: #a8743b; }
 
+/* ---------- 12. ORDER FORM ---------- */
 .order-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
@@ -786,6 +828,7 @@ details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
   margin-top: 30px;
 }
 
+/* Dynamic product rows */
 #order .order-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 90px auto;
@@ -814,6 +857,7 @@ details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
 
 #order .order-item .remove-order-item:hover { background: #943b3b; color: white; }
 
+/* Product categories and quantity limits */
 #order .order-category {
   border: 1px solid #e2d5ba;
   border-radius: 14px;
@@ -841,6 +885,7 @@ details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
 
 #order .order-limit { color: #5b3a24; font-size: 0.95rem; margin: 0 0 12px; }
 
+/* Selected products and total */
 #selected-bouquet, #selected-coffee, #confirmation-product { white-space: pre-line; overflow-wrap: anywhere; }
 
 #selected-bouquet { margin-bottom: 14px; }
@@ -852,6 +897,7 @@ details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
   margin: 15px 0;
 }
 
+/* Payment instructions */
 .payment-box {
   padding: 24px;
   background: #f2f6ed;
@@ -879,6 +925,7 @@ details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
 
 .payment-box li { margin-bottom: 8px; }
 
+/* Order summary and additional information */
 .order-info { width: 100%; min-width: 0; }
 
 .selection-box {
@@ -925,6 +972,7 @@ details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
 
 #order .order-form button { width: fit-content; margin-top: 10px; }
 
+/* ---------- 13. TRACK ORDER ---------- */
 #tracking { text-align: center; }
 
 #tracking .text { margin: 0 auto 25px; }
@@ -949,6 +997,7 @@ details p { margin-top: 12px; color: #5b3a24; line-height: 1.6; }
 
 #tracking-result p { margin-bottom: 8px; }
 
+/* ---------- FOOTER ---------- */
 footer {
   width: 100%;
   background: radial-gradient(circle at top left, #1a4e2c, #092e16, #032411);
@@ -986,6 +1035,7 @@ footer p { font-size: 0.95rem; margin-top: 6px; line-height: 1.5; }
   text-align: left;
 }
 
+/* ---------- FORM SUBMISSION MESSAGES ---------- */
 .form-success, .form-failed { border-radius: 10px; padding: 14px 18px; margin: 15px 0; }
 
 .form-success {
@@ -1002,6 +1052,7 @@ footer p { font-size: 0.95rem; margin-top: 6px; line-height: 1.5; }
 
 .form-success:empty, .form-failed:empty { display: none; }
 
+/* Toast notifications */
 .toast {
   position: fixed;
   bottom: 25px;
@@ -1035,6 +1086,7 @@ footer p { font-size: 0.95rem; margin-top: 6px; line-height: 1.5; }
   animation: toastProgress 5s linear forwards;
 }
 
+/* ---------- ORDER CONFIRMATION POPUP ---------- */
 #order-confirmation {
   position: fixed;
   inset: 0;
@@ -1075,6 +1127,7 @@ footer p { font-size: 0.95rem; margin-top: 6px; line-height: 1.5; }
 
 .confirmation-close:hover { background: #e2d5ba; }
 
+/* Order ID and confirmation details */
 .confirmation-id {
   background: #f2f6ed;
   border: 1px solid #d4d2c3;
@@ -1107,6 +1160,7 @@ footer p { font-size: 0.95rem; margin-top: 6px; line-height: 1.5; }
 
 .confirmation-reminder { color: #5b3a24; border-top: 1px solid #e2d5ba; padding-top: 18px; }
 
+/* Confirmation action buttons */
 #confirmation-track, .continue-button {
   display: block;
   width: 100%;
@@ -1118,6 +1172,7 @@ footer p { font-size: 0.95rem; margin-top: 6px; line-height: 1.5; }
 
 .continue-button:hover { background: #e0eadb; }
 
+/* ---------- FORM VALIDATION ERRORS ---------- */
 .field-error {
   color: #b42318;
   font-size: 14px;
@@ -1127,6 +1182,7 @@ footer p { font-size: 0.95rem; margin-top: 6px; line-height: 1.5; }
 
 .invalid-field { border: 1px solid #b42318 !important; }
 
+/* ---------- ANIMATIONS ---------- */
 @keyframes toastSlide {
   from { transform: translateX(120%); opacity: 0; }
   to { transform: translateX(0); opacity: 1; }
@@ -1142,9 +1198,11 @@ footer p { font-size: 0.95rem; margin-top: 6px; line-height: 1.5; }
   to { opacity: 1; transform: scale(1); }
 }
 
+/* ---------- RESPONSIVE STYLES - TABLETS (1024px AND BELOW) ---------- */
 @media screen and (max-width: 1024px) {
   section { padding: 60px 40px; }
   html { scroll-padding-top: 140px; }
+  /* Navigation */
   .navbar { padding: 15px 20px; gap: 10px; flex-wrap: wrap; }
   .logo { font-size: 32px; }
   .navbar nav {
@@ -1156,21 +1214,27 @@ footer p { font-size: 0.95rem; margin-top: 6px; line-height: 1.5; }
   }
   .navbar nav a { padding: 6px; flex-shrink: 0; white-space: nowrap; }
   .navbar > .button { padding: 10px 14px; font-size: 0.875rem; white-space: nowrap; }
+  /* Home */
   .hero { min-height: 550px; gap: 25px; }
   .hero-text, .hero img { max-width: 100%; }
+  /* Product grids */
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Reviews */
   #reviews .two-columns { gap: 0 30px; }
   #reviews .review-form { padding: 20px; }
   #reviews .review-list { height: 480px; }
   #reviews .star-rating label { font-size: 32px; padding: 0 5px; }
+  /* Footer */
   footer { padding: 30px 40px; }
 }
 
+/* ---------- RESPONSIVE STYLES - MOBILE (768px AND BELOW) ---------- */
 @media screen and (max-width: 768px) {
   section { padding: 50px 22px; }
   .small-title { letter-spacing: 2px; }
   form, form button { width: 100%; }
   input, textarea, select { padding: 13px; }
+  /* Topbar and navigation */
   .topbar {
     font-size: clamp(0.75rem, 2.2vw, 1rem);
     line-height: 1.35;
@@ -1185,6 +1249,7 @@ footer p { font-size: 0.95rem; margin-top: 6px; line-height: 1.5; }
   .logo .script { font-size: 25px; }
   .logo-subtitle { font-size: 0.6875rem; letter-spacing: 1px; }
   .navbar > .button { flex-shrink: 0; padding: 8px 12px; }
+  /* Home */
   .hero {
     flex-direction: column-reverse;
     justify-content: center;
@@ -1198,17 +1263,22 @@ footer p { font-size: 0.95rem; margin-top: 6px; line-height: 1.5; }
   #home .hero-text .button { margin: 0 auto; }
   #home .window-container { width: 100%; max-width: 320px; margin: 0 auto; }
   .hero .light { display: none; }
+  /* Flowers and cafe */
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
   .card h3 { font-size: 23px; }
   #cafe .cafe-featured, #cafe .cafe-menu-groups { grid-template-columns: 1fr; gap: 16px; }
   #cafe .cafe-menu-groups { gap: 0; }
   #cafe .cafe-menu { padding: 4px 16px; }
+  /* Promotions */
   #promotions .promotion-grid { grid-template-columns: 1fr; }
   .promotion-card { height: 440px; }
   .promotion-card img, .coming-soon { height: 230px; }
+  /* Expandable panels and payment box */
   details, .payment-box { padding: 18px; }
   summary { font-size: 21px; }
+  /* Gallery */
   #gallery .gallery-grid { grid-template-columns: 1fr; }
+  /* About */
   #about .about-layout { grid-template-columns: 1fr; gap: 25px; }
   #about .text { width: 100%; max-width: 100%; margin-bottom: 0; }
   #about .about-images { grid-template-columns: 1fr; gap: 15px; }
@@ -1216,11 +1286,14 @@ footer p { font-size: 0.95rem; margin-top: 6px; line-height: 1.5; }
   #about .about-card { width: 100%; height: 280px; }
   #about .about-caption p { margin-top: 5px; }
   #about .about-card:hover { box-shadow: 0 8px 20px #00000020; }
+  /* How to order */
   .box, .note { width: 100%; max-width: 100%; padding: 18px; }
   #how .box { gap: 12px; }
   .box b { font-size: 30px; min-width: 30px; }
+  /* Single-column layouts */
   .map-layout, .contact-layout, .order-layout { grid-template-columns: 1fr; gap: 30px; }
   #map img { margin: 0 auto; }
+  /* Reviews */
   #reviews .two-columns { grid-template-columns: 1fr; gap: 20px; }
   #reviews .two-columns > div:first-child { order: 1; }
   #reviews .two-columns > div:nth-child(3) { order: 2; }
@@ -1228,23 +1301,29 @@ footer p { font-size: 0.95rem; margin-top: 6px; line-height: 1.5; }
   #reviews .review-form { order: 4; margin: 0; }
   #reviews .review-list { height: 300px; }
   #reviews .star-rating label { font-size: 30px; padding: 0 6px; }
+  /* Inquiry and order form */
   #contact .contact-form, #order .order-form { padding: 24px; }
   .contact-value { font-size: 24px; }
   #order .order-item { grid-template-columns: minmax(0, 1fr) 100px; gap: 10px; }
   #order .order-item .product-field { grid-column: 1 / -1; }
   #order .order-item .remove-order-item { width: 100%; }
   .order-heading { font-size: 32px; }
+  /* Order confirmation */
   #order-confirmation { padding: 22px; }
+  /* Footer */
   .footer-info { grid-template-columns: 1fr; gap: 10px; }
   .footer-info p:nth-child(2), .footer-info p:last-child { text-align: left; }
   footer { padding: 25px 22px; }
   footer h3 { font-size: 30px; font-weight: 500; }
+  /* Notifications */
   .toast { bottom: 20px; right: 15px; width: 300px; }
 }
 
+/* ---------- RESPONSIVE STYLES - SMALL PHONES (480px AND BELOW) ---------- */
 @media screen and (max-width: 480px) {
   section { padding: 40px 18px; }
   .button { padding: 12px 20px; }
+  /* Topbar and navigation */
   .topbar { font-size: 0.75rem; padding: 5px 10px; }
   .navbar { padding: 10px 12px; gap: 8px; }
   .logo { font-size: 24px; }
@@ -1253,16 +1332,20 @@ footer p { font-size: 0.95rem; margin-top: 6px; line-height: 1.5; }
   .logo .script { font-size: 20px; }
   nav { gap: 0; }
   .navbar > .button { padding: 6px 10px; }
+  /* Home and products */
   .hero { padding: 45px 18px; }
   .card h3 { font-size: 21px; }
   .box b { font-size: 26px; }
+  /* Reviews */
   #reviews .review-form { padding: 15px; }
   #reviews .review-list { height: 250px; padding: 10px; }
   #reviews .star-rating label { font-size: 26px; padding: 0 4px; }
   #reviews .quote { font-size: 20px; line-height: 26px; }
+  /* Footer */
   footer { padding: 20px 18px; }
 }
 
+/* ---------- RESPONSIVE STYLES - NARROW PHONES (350px AND BELOW) ---------- */
 @media screen and (max-width: 350px) {
   h1 { font-size: 32px; }
   h2 { font-size: 29px; }
@@ -1271,4 +1354,9 @@ footer p { font-size: 0.95rem; margin-top: 6px; line-height: 1.5; }
   .logo, .card h3 { font-size: 24px; }
   .grid { grid-template-columns: 1fr; }
   #cafe .cafe-photo-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- ACCESSIBILITY - REDUCED MOTION ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body::before { display: none; }
 }
