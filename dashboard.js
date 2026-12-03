@@ -1,3 +1,4 @@
+// ---------- FIREBASE IMPORTS ----------
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { 
@@ -10,6 +11,7 @@ import {
   setDoc 
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+// ---------- FIREBASE CONFIGURATION AND INITIALIZATION ----------
 const app = initializeApp({
   apiKey: "AIzaSyCwXEDL4fKMdfp_H0aX8Zf_3SE5cuv6wkw",
   authDomain: "soleil-web.firebaseapp.com",
@@ -21,6 +23,7 @@ const app = initializeApp({
 const db = getFirestore(app);
 const auth = getAuth(app);
 
+// ---------- ORDER STATUS LABELS ----------
 const orderStatuses = {
   new: "Pending",
   confirmed: "Confirmed",
@@ -31,7 +34,9 @@ const orderStatuses = {
   cancelled: "Cancelled"
 };
 
+// ---------- PRODUCT CATALOG ----------
 const catalog = [
+  // Regular bouquets
   ["Neutral Bloom", "Flowers", "Regular Bouquet", "₱700"],
   ["Pastel Bloom", "Flowers", "Regular Bouquet", "₱1200"],
   ["Pinky Bloom", "Flowers", "Regular Bouquet", "₱999"],
@@ -53,6 +58,7 @@ const catalog = [
   ["Quiet Bloom", "Flowers", "Regular Bouquet", "₱899"],
   ["Sis Bloom", "Flowers", "Regular Bouquet", "₱299"],
   ["Sophie Bloom", "Flowers", "Regular Bouquet", "₱699"],
+  // Signature bouquets
   ["lhl", "Flowers", "Signature Bouquet", "₱499"],
   ["lym", "Flowers", "Signature Bouquet", "₱499"],
   ["jle", "Flowers", "Signature Bouquet", "₱799"],
@@ -65,6 +71,7 @@ const catalog = [
   ["john", "Flowers", "Signature Bouquet", "₱2500"],
   ["jlyn", "Flowers", "Signature Bouquet", "₱1500"],
   ["jmentaep", "Flowers", "Signature Bouquet", "₱1800"],
+  // Premium bouquets
   ["6 Charm Roses", "Flowers", "Premium Bouquet", "₱1700"],
   ["10 China Roses", "Flowers", "Premium Bouquet", "₱2200"],
   ["12 China Roses", "Flowers", "Premium Bouquet", "₱2600"],
@@ -77,6 +84,7 @@ const catalog = [
   ["70 Grandrose Roses", "Flowers", "Premium Bouquet", "₱7999"],
   ["60 Roses Umbrella Design", "Flowers", "Premium Bouquet", "₱8999"],
   ["70 Imported Roses", "Flowers", "Premium Bouquet", "₱9999"],
+  // Money bouquets
   ["10 pcs – Dried Flowers (Blue)", "Flowers", "Money Bouquet", "₱1000"],
   ["Full Bloom Premium", "Flowers", "Money Bouquet", "₱800"],
   ["10pcs Bills simple design", "Flowers", "Money Bouquet", "₱499"],
@@ -89,23 +97,28 @@ const catalog = [
   ["Full Bloom with 80 pcs bills", "Flowers", "Money Bouquet", "₱2000"],
   ["Flowers with 100 pcs bills", "Flowers", "Money Bouquet", "₱2000"],
   ["Flowers with 150 pcs bills", "Flowers", "Money Bouquet", "₱2500"],
+  // Café: iced coffee
   ["Spanish Latte", "Café", "iced coffee", "₱55"],
   ["Caramel Latte", "Café", "iced coffee", "₱55"],
   ["Americano", "Café", "iced coffee", "₱55"],
   ["Vanilla Latte", "Café", "iced coffee", "₱55"],
+  // Café: milk series
   ["Strawberry Milk", "Café", "Milk Series", "₱55"],
   ["Matcha Milk", "Café", "Milk Series", "₱55"],
   ["Choco Milk", "Café", "Milk Series", "₱55"],
   ["Ube Milk", "Café", "Milk Series", "₱55"],
+  // Café: premium drinks
   ["Almond Caramel Macchiato", "Café", "Premium", "₱160"],
   ["Matcha Latte", "Café", "Premium", "₱120"],
   ["Mocha Caramel", "Café", "Premium", "₱150"],
+  // Café: Octavio Latte
   ["Cream Soda", "Café", "Octavio Latte", "₱140"],
   ["Sala", "Café", "Octavio Latte", "₱140"],
   ["Blueberry", "Café", "Octavio Latte", "₱140"],
   ["Matcha", "Café", "Octavio Latte", "₱155"]
 ];
 
+// Convert catalog entries into product objects with numeric IDs.
 const defaultProducts = catalog.map(([name, category, type, price], i) => ({
   id: i + 1,
   name,
@@ -115,6 +128,7 @@ const defaultProducts = catalog.map(([name, category, type, price], i) => ({
   available: true
 }));
 
+// ---------- DASHBOARD DATA AND STATE ----------
 const data = {
   orders: [],
   reviews: [],
@@ -122,7 +136,9 @@ const data = {
   products: defaultProducts
 };
 
+// ---------- SHARED HELPERS ----------
 const $ = id => document.getElementById(id);
+// Escape special HTML characters before rendering customer data.
 const safe = value => String(value).replace(/[&<>"']/g, c => ({
   '&': '&amp;',
   '<': '&lt;',
@@ -131,11 +147,13 @@ const safe = value => String(value).replace(/[&<>"']/g, c => ({
   "'": '&#39;'
 }[c]));
 
+// Notification timer and Firestore listener references
 let feedbackTimer;
 let unsubscribeOrders = null;
 let unsubscribeReviews = null;
 let unsubscribeInquiries = null;
 
+// Format timestamps using Philippine local time.
 function formatDateTime(seconds) {
   if (!seconds) return "Date unavailable";
   return new Date(seconds * 1000).toLocaleString("en-PH", {
@@ -144,16 +162,19 @@ function formatDateTime(seconds) {
   });
 }
 
+// Generate the Firestore document ID from the product name.
 function productDocumentId(name) {
   return name.toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
 
+// Preserve product line breaks while escaping HTML.
 function productLines(value) {
   return String(value).split("\n").map(safe).join("<br>");
 }
 
+// Display a temporary feedback notification.
 function notify(message) {
   $('feedback').textContent = message;
   $('feedback').hidden = false;
@@ -161,16 +182,19 @@ function notify(message) {
   feedbackTimer = setTimeout(() => $('feedback').hidden = true, 2500);
 }
 
+// Choose a status badge style based on the status label.
 function status(value) {
   const color = ['Confirmed', 'Completed', 'Verified', 'Approved', 'Resolved', 'Available'].includes(value)
     ? 'good' : ['Cancelled', 'Rejected', 'Out of stock'].includes(value) ? 'bad' : '';
   return `<span class="status ${color}">${safe(value)}</span>`;
 }
 
+// Generate dropdown options and retain the selected value.
 function options(values, current) {
   return values.map(v => `<option${v === current ? ' selected' : ''}>${safe(v)}</option>`).join('');
 }
 
+// Render summary statistics cards.
 function stats(id, items) {
   $(id).innerHTML = items.map(([label, value]) => `
     <div class="stat">
@@ -180,10 +204,12 @@ function stats(id, items) {
   `).join('');
 }
 
+// Show a placeholder row when no records match.
 function empty(columns) {
   return `<tr><td colspan="${columns}" class="empty">No matching records.</td></tr>`;
 }
 
+// ---------- ADMIN ELEMENTS AND NAVIGATION ----------
 const adminLogin = $('admin-login');
 const loginMessage = $('login-message');
 const logoutButton = $('admin-logout');
@@ -194,6 +220,7 @@ const adminNotice = document.querySelector('.notice');
 const navButtons = adminNav.querySelectorAll('.nav');
 const pages = document.querySelectorAll('.page');
 
+// Open or close the mobile sidebar and update its accessibility labels.
 function setAdminMenu(open) {
   adminSidebar.classList.toggle('menu-open', open);
   adminMenuToggle.textContent = open ? '×' : '☰';
@@ -205,10 +232,12 @@ function closeAdminMenu() {
   setAdminMenu(false);
 }
 
+// Toggle the sidebar only when admin navigation is visible.
 adminMenuToggle.addEventListener('click', () => {
   if (!adminNav.hidden) setAdminMenu(!adminSidebar.classList.contains('menu-open'));
 });
 
+// Switch management pages and close the mobile sidebar.
 navButtons.forEach(button => button.addEventListener('click', () => {
   navButtons.forEach(b => {
     b.classList.toggle('active', b === button);
@@ -219,6 +248,7 @@ navButtons.forEach(button => button.addEventListener('click', () => {
   closeAdminMenu();
 }));
 
+// Close the menu when clicking outside it or pressing Escape.
 document.addEventListener('click', event => {
   if (!adminNav.contains(event.target) && !adminMenuToggle.contains(event.target)) closeAdminMenu();
 });
@@ -227,11 +257,14 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape') closeAdminMenu();
 });
 
+// ---------- 01. ORDER MANAGEMENT ----------
 function formatOrderProducts(order) {
+  // Support both older orders and orders with multiple products.
   if (!Array.isArray(order.items) || !order.items.length) {
     return [order.bouquet, order.coffee].filter(Boolean).join(" / ") || "—";
   }
 
+  // Group ordered products into flowers and café drinks.
   const groups = ["Flowers", "Café"].map(category => {
     const items = order.items.filter(item => item.category === category);
     if (!items.length) return "";
@@ -244,6 +277,7 @@ function formatOrderProducts(order) {
   return groups || order.items.map(item => item.quantity + " × " + item.name).join("\n");
 }
 
+// Render order statistics and apply search and status filters.
 function renderOrders() {
   const query = $('order-search').value.toLowerCase();
   const filter = $('order-filter').value;
@@ -287,6 +321,7 @@ function renderOrders() {
   `).join('') || empty(6);
 }
 
+// Update order status or verify payment in Firestore.
 async function updateOrder(id, field, value) {
   const order = data.orders.find(o => o.id === id);
   if (!order || !auth.currentUser) return;
@@ -295,6 +330,7 @@ async function updateOrder(id, field, value) {
     if (field === "status") {
       const key = Object.keys(orderStatuses).find(k => orderStatuses[k] === value);
       if (!key) return;
+      // Update the order and its tracking record in one batch.
       const batch = writeBatch(db);
       batch.update(orderRef, { status: key });
       batch.set(doc(db, "orderTracking", order.docId), { status: key });
@@ -312,6 +348,7 @@ async function updateOrder(id, field, value) {
   }
 }
 
+// Display customer and order details in the dialog.
 function viewOrder(id) {
   const o = data.orders.find(o => o.id === id);
   if (!o) return;
@@ -331,6 +368,7 @@ function viewOrder(id) {
   $('details').showModal();
 }
 
+// Handle changes to payment and order status.
 $('order-list').addEventListener('change', async event => {
   const field = event.target;
   if (!field.dataset.orderId) return;
@@ -339,14 +377,17 @@ $('order-list').addEventListener('change', async event => {
   field.disabled = false;
 });
 
+// Open the selected order details.
 $('order-list').addEventListener('click', event => {
   const button = event.target.closest('[data-view-order]');
   if (button) viewOrder(button.dataset.viewOrder);
 });
 
+// Refresh the order table when search or filter values change.
 $('order-search').addEventListener('input', renderOrders);
 $('order-filter').addEventListener('change', renderOrders);
 
+// ---------- 02. REVIEW MANAGEMENT ----------
 function renderReviews() {
   const filter = $('review-filter').value;
   $('review-list').innerHTML = data.reviews
@@ -375,6 +416,7 @@ function renderReviews() {
     `).join('') || '<p class="empty">No matching reviews.</p>';
 }
 
+// Approve or reject a review and update its public visibility.
 async function updateReview(id, value) {
   if (!auth.currentUser || !['Approved', 'Rejected'].includes(value)) return;
   try {
@@ -389,6 +431,7 @@ async function updateReview(id, value) {
   }
 }
 
+// Handle review approval and rejection buttons.
 $('review-list').addEventListener('click', async event => {
   const button = event.target.closest('[data-review-id]');
   if (!button) return;
@@ -399,6 +442,7 @@ $('review-list').addEventListener('click', async event => {
 
 $('review-filter').addEventListener('change', renderReviews);
 
+// ---------- 03. INQUIRY MANAGEMENT ----------
 function renderInquiries() {
   const filter = $('inquiry-filter').value;
   $('inquiry-list').innerHTML = data.inquiries
@@ -426,6 +470,7 @@ function renderInquiries() {
     `).join('') || '<p class="empty">No matching inquiries.</p>';
 }
 
+// Open the reply dialog and display the customer inquiry.
 function replyInquiry(id) {
   const i = data.inquiries.find(i => i.id === id);
   if (!i) return;
@@ -451,6 +496,7 @@ function replyInquiry(id) {
       </button>
     </div>
   `;
+  // Validate the reply and open the email application.
   $('send-reply').addEventListener('click', () => {
     const subject = $('reply-subject').value.trim();
     const reply = $('reply').value.trim();
@@ -466,6 +512,7 @@ function replyInquiry(id) {
         'The customer email address is invalid.';
       return;
     }
+    // Build the email link without sending the message automatically.
     const emailLink =
       'mailto:' + encodeURIComponent(email) +
       '?subject=' + encodeURIComponent(subject) +
@@ -475,6 +522,7 @@ function replyInquiry(id) {
   $('details').showModal();
 }
 
+// Save the reply as a draft in Firestore.
 async function saveReply(id) {
   if (!auth.currentUser) return;
   try {
@@ -489,6 +537,7 @@ async function saveReply(id) {
   }
 }
 
+// Mark an inquiry resolved or reopen it.
 async function updateInquiry(id) {
   const i = data.inquiries.find(i => i.id === id);
   if (!i || !auth.currentUser) return;
@@ -503,6 +552,7 @@ async function updateInquiry(id) {
   }
 }
 
+// Handle inquiry reply and status buttons.
 $('inquiry-list').addEventListener('click', async event => {
   const reply = event.target.closest('[data-reply-id]');
   if (reply) replyInquiry(reply.dataset.replyId);
@@ -514,6 +564,7 @@ $('inquiry-list').addEventListener('click', async event => {
   }
 });
 
+// Handle the Save Draft button in the dialog.
 $('detail-content').addEventListener('click', async event => {
   const button = event.target.closest('[data-save-reply]');
   if (!button) return;
@@ -524,21 +575,25 @@ $('detail-content').addEventListener('click', async event => {
 
 $('inquiry-filter').addEventListener('change', renderInquiries);
 
+// ---------- 04. PRODUCT AVAILABILITY ----------
 function renderProducts() {
   const query = $('product-search').value.toLowerCase();
   const category = $('product-category').value;
   const filter = $('product-filter').value;
+  // Calculate available and out-of-stock product counts.
   const count = data.products.filter(p => p.available).length;
   stats('product-stats', [
     ['Total products', data.products.length],
     ['Available', count],
     ['Out of stock', data.products.length - count]
   ]);
+  // Apply search, category, and availability filters.
   const products = data.products.filter(p =>
     `${p.name} ${p.type}`.toLowerCase().includes(query) &&
     (category === 'All' || p.category === category) &&
     (filter === 'All' || p.available === (filter === 'Available'))
   );
+  // Separate flowers and café drinks into their own tables.
   const flowers = products.filter(p => p.category === 'Flowers');
   const cafe = products.filter(p => p.category === 'Café');
   function renderRows(items) {
@@ -566,6 +621,7 @@ function renderProducts() {
   $('cafe-group').hidden = category === 'Flowers';
 }
 
+// Save the selected product availability to Firestore.
 async function updateProduct(id, value) {
   const p = data.products.find(p => p.id === id);
   if (!p) return;
@@ -586,11 +642,14 @@ async function updateProduct(id, value) {
   }
 }
 
+// Refresh products when search or filter values change.
 $('product-search').addEventListener('input', renderProducts);
 $('product-category').addEventListener('change', renderProducts);
 $('product-filter').addEventListener('change', renderProducts);
 
+// ---------- REAL-TIME REVIEW AND INQUIRY LISTENERS ----------
 function stopMessages() {
+  // Stop existing subscriptions and clear displayed messages.
   if (unsubscribeReviews) unsubscribeReviews();
   if (unsubscribeInquiries) unsubscribeInquiries();
   unsubscribeReviews = null;
@@ -603,6 +662,7 @@ function stopMessages() {
 
 function listenToMessages() {
   stopMessages();
+  // Listen for review changes and ignore cached snapshots.
   unsubscribeReviews = onSnapshot(collection(db, 'reviews'), { includeMetadataChanges: true }, snapshot => {
     if (snapshot.metadata.fromCache) return;
     data.reviews = snapshot.docs.map(record => {
@@ -623,6 +683,7 @@ function listenToMessages() {
     renderReviews();
     notify('Cannot load reviews.');
   });
+  // Listen for customer inquiry changes.
   unsubscribeInquiries = onSnapshot(collection(db, 'contacts'), { includeMetadataChanges: true }, snapshot => {
     if (snapshot.metadata.fromCache) return;
     data.inquiries = snapshot.docs.map(record => {
@@ -646,7 +707,9 @@ function listenToMessages() {
   });
 }
 
+// ---------- ADMIN AUTHENTICATION AND ACCESS ----------
 function hideAdminPages() {
+  // Close the menu, hide management pages, and clear private records.
   closeAdminMenu();
   stopMessages();
   adminNav.hidden = true;
@@ -659,6 +722,7 @@ function hideAdminPages() {
   renderOrders();
 }
 
+// Show the dashboard after access to orders is confirmed.
 function showAdminPages() {
   adminLogin.hidden = true;
   adminNav.hidden = false;
@@ -666,6 +730,7 @@ function showAdminPages() {
   document.querySelector('[data-page="orders"]').click();
 }
 
+// Sign in with the provided email and password.
 adminLogin.addEventListener('submit', async event => {
   event.preventDefault();
   loginMessage.textContent = 'Signing in...';
@@ -682,11 +747,13 @@ adminLogin.addEventListener('submit', async event => {
   }
 });
 
+// Sign out of the admin account.
 logoutButton.addEventListener('click', async () => {
   try { await signOut(auth); }
   catch (error) { console.error(error); notify('Unable to sign out.'); }
 });
 
+// React to authentication changes and manage order subscriptions.
 onAuthStateChanged(auth, user => {
   if (unsubscribeOrders) unsubscribeOrders();
   unsubscribeOrders = null;
@@ -696,6 +763,7 @@ onAuthStateChanged(auth, user => {
   loginMessage.textContent = user ? 'Checking admin permissions...' : '';
   if (!user) return;
   let firstLoad = true;
+  // Listen for orders after sign-in and check the initial server response.
   unsubscribeOrders = onSnapshot(collection(db, 'orders'), { includeMetadataChanges: true }, snapshot => {
     if (firstLoad && snapshot.metadata.fromCache) return;
     data.orders = snapshot.docs.map(record => {
@@ -717,6 +785,7 @@ onAuthStateChanged(auth, user => {
       };
     }).sort((a, b) => b.created - a.created);
     renderOrders();
+    // Show management pages once the initial orders load succeeds.
     if (firstLoad) {
       showAdminPages();
       listenToMessages();
@@ -731,13 +800,16 @@ onAuthStateChanged(auth, user => {
   });
 });
 
+// ---------- INITIAL RENDERING AND PRODUCT LISTENER ----------
 Object.assign(window, { updateProduct });
 
+// Render the initial dashboard views.
 renderOrders();
 renderReviews();
 renderInquiries();
 renderProducts();
 
+// Synchronize product availability with Firestore in real time.
 onSnapshot(collection(db, "products"), snapshot => {
   const products = {};
   snapshot.forEach(record => {
