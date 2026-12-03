@@ -1,18 +1,20 @@
+// ---------- FIREBASE IMPORTS ----------
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
 import {
-  getFirestore, 
-  collection, 
-  addDoc, 
-  query, 
+  getFirestore,
+  collection,
+  addDoc,
+  query,
   where,
-  serverTimestamp, 
-  doc, 
-  getDoc, 
-  writeBatch, 
+  serverTimestamp,
+  doc,
+  getDoc,
+  writeBatch,
   onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+// ---------- FIREBASE CONFIGURATION ----------
 const firebaseConfig = {
   apiKey: "AIzaSyCwXEDL4fKMdfp_H0aX8Zf_3SE5cuv6wkw",
   authDomain: "soleil-web.firebaseapp.com",
@@ -23,10 +25,13 @@ const firebaseConfig = {
   measurementId: "G-D6R07RJ54Q"
 };
 
+// Initialize Firebase, Analytics and Firestore.
 const app = initializeApp(firebaseConfig);
 getAnalytics(app);
 const db = getFirestore(app);
 
+// ---------- HTML ELEMENTS ----------
+// Order form, product selection and quantity summaries.
 const orderForm = document.getElementById("order-form");
 const nameInput = document.getElementById("order-name");
 const contactInput = document.getElementById("order-contact");
@@ -46,24 +51,29 @@ const totalText = document.getElementById("order-total");
 const messageText = document.getElementById("order-message");
 const submitButton = orderForm.querySelector('button[type="submit"]');
 
+// Customer review form.
 const reviewForm = document.getElementById("review-form");
 const reviewFormNameInput = document.getElementById("review-name");
 const reviewDescription = document.getElementById("review-description");
 const reviewSubmitButton = reviewForm.querySelector("button");
 
+// Customer inquiry form.
 const contactForm = document.querySelector(".contact-form");
 const contactFormNameInput = document.getElementById("contact-name");
 const contactFormEmail = document.getElementById("contact-email");
 const contactFormMessage = document.getElementById("contact-message");
 const contactFormButton = contactForm.querySelector("button");
 
+// Order tracking form.
 const trackingForm = document.getElementById("tracking-form");
 const trackingInput = document.getElementById("tracking-id");
 const trackingResult = document.getElementById("tracking-result");
 
+// Public review display.
 const reviewList = document.getElementById("review-list");
 const reviewCount = document.getElementById("review-count");
 
+// ---------- PRODUCT STATE AND ORDER LIMITS ----------
 let availabilityReady = false;
 let productAvailability = {};
 let orderProducts = [];
@@ -72,6 +82,8 @@ const maxEntries = 5;
 const maxBouquets = 10;
 const maxDrinks = 50;
 
+// ---------- SHARED NOTIFICATIONS ----------
+// Display a temporary success or error message.
 function showToast(title, message, success = true) {
   document.querySelector(".toast")?.remove();
   const toast = document.createElement("div");
@@ -86,6 +98,8 @@ function showToast(title, message, success = true) {
   setTimeout(() => toast.remove(), 5000);
 }
 
+// ---------- SHARED FORM VALIDATION ----------
+// Highlight invalid fields and display their error messages.
 function displayError(field, message) {
   field.classList.add("invalid-field");
   const error = document.createElement("p");
@@ -94,6 +108,7 @@ function displayError(field, message) {
   field.insertAdjacentElement("afterend", error);
 }
 
+// Check required fields, input formats and form-specific conditions.
 function checkForm(form) {
   let valid = true;
   form.querySelectorAll(".field-error").forEach(error => error.remove());
@@ -117,6 +132,7 @@ function checkForm(form) {
     displayError(reviewDescription, "Maximum of 1000 characters.");
     valid = false;
   }
+  // Check the mobile number, selected products and preferred schedule.
   if (form === orderForm) {
     if (contactInput.value.trim() &&
       !/^09\d{9}$/.test(contactInput.value.replace(/[\s-]/g, ""))) {
@@ -136,6 +152,8 @@ function checkForm(form) {
   return valid;
 }
 
+// ---------- ORDER FORM: PICKUP AND DELIVERY ----------
+// Show and require the address only for delivery orders.
 function updateOrderMethod() {
   const delivery = orderMethod.value === "delivery";
   deliveryAddressBox.hidden = !delivery;
@@ -144,6 +162,8 @@ function updateOrderMethod() {
   if (!delivery) addressInput.value = "";
 }
 
+// ---------- ORDER FORM: PRODUCT SELECTION ----------
+// Populate the dropdown and disable unavailable products.
 function fillProductOptions(select) {
   const selected = select.value;
   const category = select.closest(".order-item").dataset.category;
@@ -158,15 +178,18 @@ function fillProductOptions(select) {
   if (select.selectedIndex === -1) select.value = "";
 }
 
+// Collect the current product rows.
 function getRows() {
   return Array.from(productList.querySelectorAll(".order-item"));
 }
 
+// Find the catalog product selected in a row.
 function getRowProduct(row) {
   return orderProducts.find(p => p.id === row.querySelector(".order-product").value &&
     p.category === row.dataset.category);
 }
 
+// Build the order items from valid selections and quantities.
 function getOrderItems() {
   return getRows().map(row => {
     const p = getRowProduct(row);
@@ -176,11 +199,13 @@ function getOrderItems() {
   }).filter(Boolean);
 }
 
+// Count the total quantity in one product category.
 function countCategory(items, category) {
   return items.filter(item => item.category === category)
     .reduce((sum, item) => sum + item.quantity, 0);
 }
 
+// Check availability, entry limits and category quantity limits.
 function validateProducts() {
   const rows = getRows();
   const items = getOrderItems();
@@ -194,10 +219,13 @@ function validateProducts() {
   return "";
 }
 
+// ---------- ORDER FORM: PRICES AND TOTALS ----------
+// Format each item for the order summary.
 function formatOrderItem(item) {
   return item.quantity + " × " + item.name + " — ₱" + (item.unitPrice * item.quantity).toLocaleString("en-PH");
 }
 
+// Calculate subtotals and the total, update summaries and enforce add-button limits.
 function updateTotal() {
   getRows().forEach(row => {
     const p = getRowProduct(row);
@@ -221,6 +249,8 @@ function updateTotal() {
   return total;
 }
 
+// ---------- ORDER FORM: DYNAMIC PRODUCT ROWS ----------
+// Add a bouquet or drink selector with quantity and remove controls.
 function addProductRow(category) {
   const maximum = category === "Flowers" ? maxBouquets : maxDrinks;
   if (getRows().length >= maxEntries || countCategory(getOrderItems(), category) >= maximum) return;
@@ -250,12 +280,15 @@ function addProductRow(category) {
   updateTotal();
 }
 
+// ---------- FLOWER AND CAFE PRODUCT AVAILABILITY ----------
+// Convert a product name into its Firestore document ID format.
 function availabilityId(name) {
   return name.toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
 
+// Update catalog stock labels and order dropdowns.
 function updateAvailability() {
   document.querySelectorAll("#flowers .card, #cafe .card").forEach(card => {
     const name = card.querySelector("h3").textContent.trim();
@@ -274,6 +307,7 @@ function updateAvailability() {
   updateTotal();
 }
 
+// ---------- ORDER FORM EVENT LISTENERS ----------
 orderMethod.addEventListener("change", updateOrderMethod);
 updateOrderMethod();
 addFlowerButton.addEventListener("click", () => addProductRow("Flowers"));
@@ -282,6 +316,7 @@ productList.addEventListener("change", updateTotal);
 productList.addEventListener("input", updateTotal);
 updateTotal();
 
+// Listen for real-time catalog updates from Firestore.
 onSnapshot(collection(db, "products"), { includeMetadataChanges: true }, snapshot => {
   productAvailability = {};
   orderProducts = snapshot.docs.map(record => ({ ...record.data(), id: record.id }))
@@ -297,12 +332,14 @@ onSnapshot(collection(db, "products"), { includeMetadataChanges: true }, snapsho
   showToast("Unable to load products", "Please refresh the page and try again.", false);
 });
 
+// ---------- REQUIRED FIELDS AND LIVE VALIDATION ----------
 reviewDescription.required = true;
 document.getElementById("s5").required = true;
 dateInput.required = true;
 const paymentReferenceField = document.getElementById("order-reference");
 if (paymentReferenceField) paymentReferenceField.required = true;
 
+// Validate before submission and refresh existing errors as the user types.
 [orderForm, reviewForm, contactForm].forEach(form => {
   form.noValidate = true;
   form.addEventListener("submit", function (event) {
@@ -320,6 +357,7 @@ if (paymentReferenceField) paymentReferenceField.required = true;
   form.addEventListener("change", updateErrors);
 });
 
+// ---------- ORDER SUBMISSION VALIDATION ----------
 function validateOrder() {
   const errors = [];
   if (nameInput.value.trim() === "") {
@@ -345,6 +383,7 @@ function validateOrder() {
   return errors;
 }
 
+// ---------- SAVE CUSTOMER ORDERS ----------
 orderForm.addEventListener("submit", async function (event) {
   event.preventDefault();
   if (submitButton.disabled) return;
@@ -364,6 +403,7 @@ orderForm.addEventListener("submit", async function (event) {
     showToast("Unable to place order", "Please enter your payment reference number.", false);
     return;
   }
+  // Prepare the order record for Firestore.
   const order = {
     name: nameInput.value.trim(),
     contact: contactInput.value.trim(),
@@ -381,6 +421,7 @@ orderForm.addEventListener("submit", async function (event) {
   try {
     const docRef = doc(collection(db, "orders"));
     const orderId = "SF-" + docRef.id;
+    // Save the private order and its public tracking status in one batch.
     const batch = writeBatch(db);
     batch.set(docRef, order);
     batch.set(doc(db, "orderTracking", docRef.id), { status: "new" });
@@ -389,6 +430,7 @@ orderForm.addEventListener("submit", async function (event) {
     messageText.textContent = "Order submitted successfully! Your Order ID is: " +
       orderId + ". Please save this ID to track your order.";
     try {
+      // Clear the form and show the order confirmation.
       orderForm.reset();
       updateOrderMethod();
       flowerList.replaceChildren();
@@ -408,6 +450,8 @@ orderForm.addEventListener("submit", async function (event) {
   }
 });
 
+// ---------- ORDER CONFIRMATION POPUP ----------
+// Display the order ID, selected products, total and schedule.
 function showOrderConfirmation(orderId, order) {
   document.getElementById("confirmation-id").textContent = orderId;
   document.getElementById("confirmation-name").textContent = order.name;
@@ -423,6 +467,7 @@ function showOrderConfirmation(orderId, order) {
   const confirmation = document.getElementById("order-confirmation");
   const copyButton = document.getElementById("copy-order-id");
   copyButton.textContent = "Copy Order ID";
+  // Copy the order ID to the clipboard.
   copyButton.onclick = async function () {
     try {
       await navigator.clipboard.writeText(orderId);
@@ -431,6 +476,7 @@ function showOrderConfirmation(orderId, order) {
       showToast("Unable to copy", "Please copy your Order ID manually.", false);
     }
   };
+  // Pre-fill the tracking form when the customer selects Track My Order.
   document.getElementById("confirmation-track").onclick = function () {
     document.getElementById("tracking-id").value = orderId;
     confirmation.close();
@@ -438,6 +484,8 @@ function showOrderConfirmation(orderId, order) {
   confirmation.showModal();
 }
 
+// ---------- ORDER TRACKING ----------
+// Convert stored status values to customer-friendly labels.
 const statusLabels = {
   new: "Pending",
   confirmed: "Confirmed",
@@ -448,6 +496,7 @@ const statusLabels = {
   cancelled: "Cancelled"
 };
 
+// Look up the order status using the unique Order ID.
 trackingForm.addEventListener("submit", async function (event) {
   event.preventDefault();
   const orderId = trackingInput.value.trim();
@@ -480,11 +529,14 @@ trackingForm.addEventListener("submit", async function (event) {
   }
 });
 
+// ---------- CUSTOMER REVIEWS ----------
+// Read the selected star rating.
 function getRating() {
   const checked = reviewForm.querySelector('input[name="rating"]:checked');
   return checked ? Number(checked.id.replace("s", "")) : 0;
 }
 
+// Check the rating, review message and character limit.
 function validateReview(review) {
   const errors = [];
   if (review.rating === 0) {
@@ -499,6 +551,7 @@ function validateReview(review) {
   return errors;
 }
 
+// Submit the review for administrator approval.
 reviewForm.addEventListener("submit", async function (event) {
   event.preventDefault();
   reviewSubmitButton.disabled = true;
@@ -527,6 +580,8 @@ reviewForm.addEventListener("submit", async function (event) {
   }
 });
 
+// ---------- DISPLAY APPROVED REVIEWS ----------
+// Only retrieve and display approved customer reviews.
 const approvedReviews = query(collection(db, "reviews"), where("approved", "==", true));
 
 onSnapshot(approvedReviews, snapshot => {
@@ -555,6 +610,8 @@ onSnapshot(approvedReviews, snapshot => {
   reviewCount.textContent = "Unable to load reviews.";
 });
 
+// ---------- CUSTOMER INQUIRIES ----------
+// Check the required inquiry fields.
 function validateContact() {
   const errors = [];
   if (contactFormNameInput.value.trim() === "") {
@@ -569,6 +626,7 @@ function validateContact() {
   return errors;
 }
 
+// Save the inquiry and display submission feedback.
 contactForm.addEventListener("submit", async function (event) {
   event.preventDefault();
   const error = validateContact();
