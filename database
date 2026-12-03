@@ -1,0 +1,347 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ---------- ADMIN AUTHENTICATION ----------
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == 'nCjEx5zauqNpXhByq6wSRXCz5BJ3';
+    }
+
+    // ---------- SHARED INPUT VALIDATION ----------
+    function requiredText(value, maxLength) {
+      return value is string
+        && value.size() > 0
+        && value.size() <= maxLength
+        && value.matches('(?s).*\\S.*');
+    }
+
+    // Check whether an order status is recognized.
+    function validStatus(value) {
+      return value in ['new', 'confirmed', 'preparing', 'ready', 'delivering', 'completed', 'cancelled'];
+    }
+
+    // ---------- LEGACY PRODUCT CATALOG AND PRICE VALIDATION ----------
+    function catalogId(label) {
+      let catalog = {
+        // Regular bouquets
+        'Neutral Bloom - ₱700': 'neutral-bloom',
+        'Pastel Bloom - ₱1200': 'pastel-bloom',
+        'Pinky Bloom - ₱999': 'pinky-bloom',
+        'Fresh Bloom - ₱1499': 'fresh-bloom',
+        'Blues Bloom - ₱1999': 'blues-bloom',
+        'Fine Bloom - ₱800': 'fine-bloom',
+        'Cutesy Bloom - ₱799': 'cutesy-bloom',
+        'Shame Bloom - ₱899': 'shame-bloom',
+        'Aunt Bloom - ₱649': 'aunt-bloom',
+        'Baby Bloom - ₱399': 'baby-bloom',
+        'Best Bloom - ₱599': 'best-bloom',
+        'Bestie Bloom - ₱249': 'bestie-bloom',
+        'Bluesky Bloom - ₱699': 'bluesky-bloom',
+        'Bro Bloom - ₱349': 'bro-bloom',
+        'Cheerful Bloom - ₱1399': 'cheerful-bloom',
+        'Just Bloom - ₱499': 'just-bloom',
+        'Lil Bloom - ₱199': 'lil-bloom',
+        'Mom Bloom - ₱599': 'mom-bloom',
+        'Quiet Bloom - ₱899': 'quiet-bloom',
+        'Sis Bloom - ₱299': 'sis-bloom',
+        'Sophie Bloom - ₱699': 'sophie-bloom',
+        // Signature bouquets
+        'lhl - ₱499': 'lhl',
+        'lym - ₱499': 'lym',
+        'jle - ₱799': 'jle',
+        'jane - ₱1700': 'jane',
+        'jl - ₱1800': 'jl',
+        'jhim - ₱1600': 'jhim',
+        'jp - ₱999': 'jp',
+        'jyoe - ₱1500': 'jyoe',
+        'jhimi - ₱1600': 'jhimi',
+        'john - ₱2500': 'john',
+        'jlyn - ₱1500': 'jlyn',
+        'jmentaep - ₱1800': 'jmentaep',
+        // Premium bouquets
+        '6 Charm Roses - ₱1700': '6-charm-roses',
+        '10 China Roses - ₱2200': '10-china-roses',
+        '12 China Roses - ₱2600': '12-china-roses',
+        '50 Local Roses - ₱5999': '50-local-roses',
+        '12 Roses XL - ₱3999': '12-roses-xl',
+        '18 Sunflowers - ₱4999': '18-sunflowers',
+        'Vibrant Imported Flowers - ₱5999': 'vibrant-imported-flowers',
+        'Imported Roses - ₱3999': 'imported-roses',
+        '60 Tulips - ₱7499': '60-tulips',
+        '70 Grandrose Roses - ₱7999': '70-grandrose-roses',
+        '60 Roses Umbrella Design - ₱8999': '60-roses-umbrella-design',
+        '70 Imported Roses - ₱9999': '70-imported-roses',
+        // Money bouquets
+        'Money Bouquet 10 pcs – Dried Flowers (Blue) - ₱1000': '10-pcs-dried-flowers-blue',
+        'Money Bouquet Full Bloom Premium - ₱800': 'full-bloom-premium',
+        'Money Bouquet 10 Bills - ₱499': '10pcs-bills-simple-design',
+        'Money Bouquet 30 pcs - ₱700': '30-pcs-simple-arrangement-with-flowers',
+        'Money Bouquet 10 pcs – Dried Flowers (Teal) - ₱800': '10-pcs-dried-flowers-teal',
+        'Money Bouquet Full Bloom XL - ₱1000': 'full-bloom-xl',
+        'Money Bouquet Tumbelina - ₱1100': 'fresh-flowers-tumbelina',
+        'Money Bouquet Premium Arrangement - ₱1000': 'with-flowers-premium-arrangement',
+        'Money Bouquet 70 Bills - ₱1500': 'flowers-with-70-bills',
+        'Money Bouquet 80 pcs - ₱2000': 'full-bloom-with-80-pcs-bills',
+        'Money Bouquet 100 pcs - ₱2000': 'flowers-with-100-pcs-bills',
+        'Money Bouquet 150 Bills - ₱2500': 'flowers-with-150-pcs-bills',
+        // Iced coffee
+        'Spanish Latte - ₱55': 'spanish-latte',
+        'Caramel Latte - ₱55': 'caramel-latte',
+        'Americano - ₱55': 'americano',
+        'Vanilla Latte - ₱55': 'vanilla-latte',
+        // Milk series
+        'Strawberry Milk - ₱55': 'strawberry-milk',
+        'Matcha Milk - ₱55': 'matcha-milk',
+        'Choco Milk - ₱55': 'choco-milk',
+        'Ube Milk - ₱55': 'ube-milk',
+        // Premium café drinks
+        'Almond Caramel Macchiato - ₱160': 'almond-caramel-macchiato',
+        'Matcha Latte - ₱120': 'matcha-latte',
+        'Mocha Caramel - ₱150': 'mocha-caramel',
+        // Octavio Latte series
+        'Cream Soda - ₱140': 'cream-soda',
+        'Sala - ₱140': 'sala',
+        'Blueberry - ₱140': 'blueberry',
+        'Matcha - ₱155': 'matcha'
+      };
+      return catalog.get(label, '');
+    }
+
+    // Return zero for an empty selection and reject unknown labels.
+    function checkedProductPrice(label, category) {
+      let id = catalogId(label);
+      return label == '' ? 0 : (id == '' ? -1 : storedProductPrice(id, category));
+    }
+
+    // Read the administrator-managed product price and availability.
+    function storedProductPrice(id, category) {
+      let product = get(/databases/$(database)/documents/products/$(id)).data;
+      return product.available == true
+        && product.category == category
+        && product.price is int
+        && product.price > 0
+        ? product.price : -1;
+    }
+
+    // Validate totals for the older bouquet and coffee order format.
+    function validOrderProducts(orderData) {
+      let flowerPrice = checkedProductPrice(orderData.bouquet, 'Flowers');
+      let coffeePrice = checkedProductPrice(orderData.coffee, 'Café');
+      return flowerPrice >= 0
+        && coffeePrice >= 0
+        && flowerPrice + coffeePrice > 0
+        && orderData.total == flowerPrice + coffeePrice;
+    }
+
+    // ---------- MULTIPLE-PRODUCT ORDER VALIDATION ----------
+    function itemMatchesProduct(item, product) {
+      return product.available == true
+        && product.category in ['Flowers', 'Café']
+        && product.price is number
+        && product.price > 0
+        && product.name is string
+        && item.unitPrice == product.price
+        && item == {
+          'productId': item.productId,
+          'name': product.name,
+          'category': product.category,
+          'unitPrice': item.unitPrice,
+          'quantity': item.quantity
+        };
+    }
+
+    // Check required item fields, quantity, price and product ID.
+    function validItem(item) {
+      return item is map
+        && item.keys().hasAll(['productId', 'name', 'category', 'unitPrice', 'quantity'])
+        && item.productId is string
+        && item.productId.size() <= 150
+        && item.productId.matches('^[a-z0-9-]+$')
+        && requiredText(item.name, 150)
+        && item.unitPrice is int
+        && item.unitPrice > 0
+        && item.quantity is int
+        && item.quantity >= 1
+        && item.quantity <= 50
+        && itemMatchesProduct(item,
+          get(/databases/$(database)/documents/products/$(item.productId)).data);
+    }
+
+    // Create a zero-value placeholder for unused product slots.
+    function emptyItem() {
+      return {'category': '', 'quantity': 0, 'unitPrice': 0};
+    }
+
+    // Count flower bouquets in an item.
+    function flowerCount(item) {
+      return item.category == 'Flowers' ? item.quantity : 0;
+    }
+
+    // Count café drinks in an item.
+    function drinkCount(item) {
+      return item.category == 'Café' ? item.quantity : 0;
+    }
+
+    // Calculate the subtotal of an item.
+    function subtotal(item) {
+      return item.unitPrice * item.quantity;
+    }
+
+    // Enforce up to 10 bouquets, 50 drinks and an accurate total.
+    function validTotals(a, b, c, d, e, total) {
+      return flowerCount(a) + flowerCount(b) + flowerCount(c)
+          + flowerCount(d) + flowerCount(e) <= 10
+        && drinkCount(a) + drinkCount(b) + drinkCount(c)
+          + drinkCount(d) + drinkCount(e) <= 50
+        && total == subtotal(a) + subtotal(b) + subtotal(c)
+          + subtotal(d) + subtotal(e);
+    }
+
+    // Validate each of the up to five entries using padded slots.
+    function validMultipleProducts(orderData) {
+      let items = orderData.items;
+      let n = items.size();
+      let blank = emptyItem();
+      let padded = items.concat([blank, blank, blank, blank]);
+      return validItem(padded[0])
+        && (n < 2 || validItem(padded[1]))
+        && (n < 3 || validItem(padded[2]))
+        && (n < 4 || validItem(padded[3]))
+        && (n < 5 || validItem(padded[4]))
+        && validTotals(padded[0], padded[1], padded[2], padded[3], padded[4], orderData.total);
+    }
+
+    // Accept either the multiple-item format or the legacy format.
+    function validOrderSelection(orderData) {
+      return 'items' in orderData
+        ? (!orderData.keys().hasAny(['bouquet', 'coffee'])
+          && orderData.items is list
+          && orderData.items.size() >= 1
+          && orderData.items.size() <= 5
+          && validMultipleProducts(orderData))
+        : (orderData.bouquet is string
+          && orderData.coffee is string
+          && (requiredText(orderData.bouquet, 300) || requiredText(orderData.coffee, 300))
+          && validOrderProducts(orderData));
+    }
+
+    // ---------- PRODUCT AVAILABILITY ----------
+    match /products/{product} {
+      // Allow customers to view products.
+      allow read: if true;
+      // Only the admin may create or update product records.
+      allow create, update: if isAdmin()
+        && request.resource.data.available is bool;
+    }
+
+    // ---------- CUSTOMER REVIEWS ----------
+    match /reviews/{review} {
+      // Public visitors can read approved reviews only.
+      allow read: if isAdmin()
+        || resource.data.approved == true;
+      // Validate new reviews and require approval to be false initially.
+      allow create: if request.resource.data.keys().hasOnly(['name', 'review', 'rating', 'approved', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 100
+        && requiredText(request.resource.data.review, 1000)
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.approved == false
+        && request.resource.data.createdAt == request.time;
+      // Only the admin may modify or delete reviews.
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- CUSTOMER INQUIRIES ----------
+    match /contacts/{contact} {
+      // Keep inquiry records private to the admin.
+      allow read: if isAdmin();
+      // Validate submitted contact information and messages.
+      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'message', 'createdAt'])
+        && requiredText(request.resource.data.name, 100)
+        && requiredText(request.resource.data.email, 254)
+        && request.resource.data.email.matches('.+@.+\\..+')
+        && requiredText(request.resource.data.message, 2000)
+        && request.resource.data.createdAt == request.time;
+      // Only the admin may update inquiries.
+      allow update: if isAdmin();
+    }
+
+    // ---------- ORDER MANAGEMENT ----------
+    match /orders/{order} {
+      // Keep customer order details private to the admin.
+      allow read: if isAdmin();
+      // Validate customer details, product selection, total and timestamp.
+      allow create: if request.resource.data.keys().hasOnly([
+          'name', 'contact', 'address', 'bouquet', 'coffee', 'items',
+          'when', 'gift', 'reference', 'total', 'status', 'createdAt'
+        ])
+        && requiredText(request.resource.data.name, 100)
+        && requiredText(request.resource.data.contact, 30)
+        && requiredText(request.resource.data.address, 300)
+        && requiredText(request.resource.data.when, 50)
+        && request.resource.data.gift is string
+        && request.resource.data.gift.size() <= 300
+        && requiredText(request.resource.data.reference, 100)
+        && request.resource.data.total is number
+        && request.resource.data.total > 0
+        && validOrderSelection(request.resource.data)
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time
+        && order.matches('[A-Za-z0-9]{20}')
+        // Require the corresponding tracking record to have pending status.
+        && getAfter(
+          /databases/$(database)/documents/orderTracking/$(order)
+        ).data.status == 'new';
+      // Restrict admin updates to order status and payment verification.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['status', 'payment'])
+        && validStatus(request.resource.data.status)
+        && (
+          !request.resource.data.diff(resource.data)
+            .affectedKeys().hasAny(['payment'])
+          || request.resource.data.payment in ['Unverified', 'Verified']
+        )
+        && (
+          !request.resource.data.diff(resource.data)
+            .affectedKeys().hasAny(['status'])
+          || getAfter(
+            /databases/$(database)/documents/orderTracking/$(order)
+          ).data.status == request.resource.data.status
+        );
+    }
+
+    // ---------- ORDER TRACKING ----------
+    match /orderTracking/{order} {
+      // Allow individual tracking lookups; restrict listing to the admin.
+      allow get: if true;
+      allow list: if isAdmin();
+      // Validate new tracking records and the corresponding order status.
+      allow create: if order.matches('[A-Za-z0-9]{20}')
+        && request.resource.data.keys().hasOnly(['status'])
+        && validStatus(request.resource.data.status)
+        && (
+          isAdmin()
+          || (
+            !exists(
+              /databases/$(database)/documents/orders/$(order)
+            )
+            && request.resource.data.status == 'new'
+          )
+        )
+        && getAfter(
+          /databases/$(database)/documents/orders/$(order)
+        ).data.status == request.resource.data.status;
+      // Only the admin may update tracking to match the order status.
+      allow update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['status'])
+        && validStatus(request.resource.data.status)
+        && getAfter(
+          /databases/$(database)/documents/orders/$(order)
+        ).data.status == request.resource.data.status;
+    }
+  }
+}
