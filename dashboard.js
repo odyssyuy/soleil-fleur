@@ -283,7 +283,7 @@ function renderOrders() {
   const filter = $('order-filter').value;
   stats('order-stats', [
     ['Total orders', data.orders.length],
-    ...['Pending', 'Confirmed', 'Preparing', 'Completed'].map(s => [
+    ...Object.values(orderStatuses).map(s => [
       s, data.orders.filter(o => o.status === s).length
     ])
   ]);
