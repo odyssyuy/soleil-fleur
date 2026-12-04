@@ -331,6 +331,38 @@ td select { max-width: 145px; }
   letter-spacing: 2px;
 }
 
+/* Review decision buttons: click again to return to pending */
+#reviews .review-approved {
+  background: #e0eadb;
+  color: var(--green);
+  border: 1px solid var(--green);
+}
+
+#reviews .review-approved:hover {
+  background: #cddfc7;
+}
+
+#reviews .review-rejected {
+  background: #f0dddd;
+  color: #873232;
+  border: 1px solid #873232;
+}
+
+#reviews .review-rejected:hover {
+  background: #e5c8c8;
+}
+
+/* Resolved inquiry button: click again to reopen */
+#inquiries .inquiry-resolved {
+  background: #e0eadb;
+  color: var(--green);
+  border: 1px solid var(--green);
+}
+
+#inquiries .inquiry-resolved:hover {
+  background: #cddfc7;
+}
+
 /* ---------- 04. PRODUCT AVAILABILITY ---------- */
 .product-group {
   width: 100%;
@@ -514,4 +546,23 @@ dialog textarea {
   .sidebar-note { display: none; }
   .panel, .record { padding: 15px; }
   .toolbar h2 { width: 100%; }
+}
+
+/* ---------- ORDER STATISTICS ---------- */
+#order-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Tablet view */
+@media (max-width: 1000px) {
+  #order-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Small mobile view */
+@media (max-width: 380px) {
+  #order-stats {
+    grid-template-columns: 1fr;
+  }
 }
