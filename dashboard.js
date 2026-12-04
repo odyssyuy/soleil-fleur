@@ -403,22 +403,31 @@ function renderReviews() {
         </p>
         <p>${safe(r.message)}</p>
         <div class="record-actions">
-          <button class="action"
-            data-review-id="${safe(r.id)}" data-review-status="Approved">
-            Approve
-          </button>
-          <button class="action secondary"
-            data-review-id="${safe(r.id)}" data-review-status="Rejected">
-            Reject
-          </button>
+          ${r.status === 'Approved' || r.status === 'Rejected' ? `
+            <button type="button" class="action review-decision ${r.status === 'Approved' ? 'review-approved' : 'review-rejected'}"
+              data-review-id="${safe(r.id)}" data-review-status="Pending"
+              title="Click to return to pending"
+              aria-label="${r.status} — return review to pending">
+              ${r.status === 'Approved' ? '✓ Approved' : 'Rejected'}
+            </button>
+          ` : `
+            <button type="button" class="action"
+              data-review-id="${safe(r.id)}" data-review-status="Approved">
+              Approve
+            </button>
+            <button type="button" class="action secondary"
+              data-review-id="${safe(r.id)}" data-review-status="Rejected">
+              Reject
+            </button>
+          `}
         </div>
       </article>
     `).join('') || '<p class="empty">No matching reviews.</p>';
 }
 
-// Approve or reject a review and update its public visibility.
+// Approve, reject, or return a review to pending and update its public visibility.
 async function updateReview(id, value) {
-  if (!auth.currentUser || !['Approved', 'Rejected'].includes(value)) return;
+  if (!auth.currentUser || !['Approved', 'Rejected', 'Pending'].includes(value)) return;
   try {
     await updateDoc(doc(db, 'reviews', id), {
       approved: value === 'Approved',
@@ -431,7 +440,7 @@ async function updateReview(id, value) {
   }
 }
 
-// Handle review approval and rejection buttons.
+// Handle review approval, rejection, and return-to-pending buttons.
 $('review-list').addEventListener('click', async event => {
   const button = event.target.closest('[data-review-id]');
   if (!button) return;
@@ -457,14 +466,22 @@ function renderInquiries() {
         <p>${safe(i.message)}</p>
         ${i.reply ? `<p class="muted"><b>Saved draft:</b> ${safe(i.reply)}</p>` : ''}
         <div class="record-actions">
-          <button class="action"
-            data-reply-id="${safe(i.id)}">
-            Write reply
-          </button>
-          <button class="action secondary"
-            data-resolve-id="${safe(i.id)}">
-            ${i.status === 'Open' ? 'Mark resolved' : 'Reopen'}
-          </button>
+          ${i.status === 'Resolved' ? `
+            <button type="button" class="action inquiry-resolved"
+              data-resolve-id="${safe(i.id)}"
+              title="Click to reopen inquiry" aria-label="Resolved — reopen inquiry">
+              ✓ Resolved
+            </button>
+          ` : `
+            <button type="button" class="action"
+              data-reply-id="${safe(i.id)}">
+              Write reply
+            </button>
+            <button type="button" class="action secondary"
+              data-resolve-id="${safe(i.id)}">
+              Mark resolved
+            </button>
+          `}
         </div>
       </article>
     `).join('') || '<p class="empty">No matching inquiries.</p>';
